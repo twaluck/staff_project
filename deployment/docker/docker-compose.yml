@@ -1,0 +1,15 @@
+version: "3.8"
+services:
+  robot:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile
+    runtime: nvidia
+    devices:
+      - /dev/video0:/dev/video0
+      - /dev/snd:/dev/snd
+    volumes:
+      - ../../models:/app/models
+      - ../configs:/app/deployment/configs
+    network_mode: host
+    restart: unless-stopped

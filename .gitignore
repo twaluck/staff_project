@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+venv/
+.venv/
+
+# ML artifacts
+models/trained/**/events.out.*
+models/trained/**/*.pt.bak
+training/logs/
+*.npz
+*.pkl
+
+# Data (too big for git)
+data/**/images/
+data/**/labels/
+data/**/*.wav
+data/**/*.mp4
+!data/**/.gitkeep
+!data/**/README.md
+
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Secrets
+.env
+
+# Product KB file (contains live store data)
+deployment/configs/product_kb.sqlite

@@ -1,0 +1,9 @@
+# Transforms from each camera frame to the robot base frame (base_link)
+head_camera:
+  parent: base_link
+  translation_m: [0.0, 0.0, 1.55]
+  rotation_rpy_rad: [0.0, 0.0, 0.0]
+wrist_camera_left:
+  parent: left_forearm
+  translation_m: [0.05, 0.0, 0.0]
+  rotation_rpy_rad: [0.0, 0.0, 0.0]

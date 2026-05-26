@@ -1,0 +1,14 @@
+[Unit]
+Description=Conbini Humanoid Robot Perception Service
+After=network.target
+
+[Service]
+Type=simple
+User=conbini
+WorkingDirectory=/opt/conbini-robot
+ExecStart=/opt/conbini-robot/venv/bin/python scripts/detect_live.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

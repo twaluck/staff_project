@@ -1,0 +1,43 @@
+# Bilingual phrase bank. See docs/design Appendix 13.
+greeting:
+  default:
+    ja: "いらっしゃいませ。"
+    en: "Welcome."
+  morning:
+    ja: "おはようございます、いらっしゃいませ。"
+    en: "Good morning, welcome."
+  child:
+    ja: "こんにちは！"
+    en: "Hello there!"
+  elderly_morning:
+    ja: "おはようございます、いらっしゃいませ。ごゆっくりどうぞ。"
+    en: "Good morning. Please take your time."
+  uncertain_language:
+    ja: "いらっしゃいませ"
+    en: "Welcome."
+assistance:
+  offer_help:
+    ja: "何かお探しでしょうか？"
+    en: "Can I help you find something?"
+  lead:
+    ja: "こちらへどうぞ。"
+    en: "This way, please."
+  confirm_product:
+    ja: "こちらの商品でよろしいでしょうか？"
+    en: "Is this the one you wanted?"
+  quote_price:
+    ja: "こちらは{price}円になります。"
+    en: "That will be {price} yen."
+  out_of_stock:
+    ja: "申し訳ございません、ただいま品切れです。"
+    en: "I'm sorry, we are out of stock."
+  call_staff:
+    ja: "少々お待ちください。店員を呼んでまいります。"
+    en: "One moment, please — I'll call a staff member."
+farewell:
+  after_purchase:
+    ja: "ありがとうございました。またお越しくださいませ。"
+    en: "Thank you very much. Please come again."
+  empty_handed:
+    ja: "またのご来店をお待ちしております。"
+    en: "We hope to see you again."

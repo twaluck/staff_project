@@ -1,0 +1,9 @@
+# Camera intrinsics — produced by cv2.calibrateCamera on a checkerboard
+# Rerun hardware/scripts/calibrate_camera.py after any head reassembly.
+head_camera:
+  resolution: [1280, 720]
+  fx: 0.0
+  fy: 0.0
+  cx: 0.0
+  cy: 0.0
+  dist_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]

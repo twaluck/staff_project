@@ -1,0 +1,14 @@
+# Per-store deployment config
+store:
+  id: "pilot-store-001"
+  chain: "FamilyMart"
+  timezone: "Asia/Tokyo"
+  opening_hours:
+    weekday: "06:00-23:00"
+    weekend: "07:00-23:00"
+product_kb:
+  path: "./deployment/configs/product_kb.sqlite"
+  pos_sync:
+    enabled: true
+    schedule: "03:00"
+    endpoint: "https://pos.example.internal/inventory"

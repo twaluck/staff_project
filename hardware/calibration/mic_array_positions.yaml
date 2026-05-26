@@ -1,0 +1,8 @@
+# ReSpeaker v2 capsule geometry relative to chest center
+mic_array:
+  capsule_count: 4
+  positions_m:
+    - [0.0, 0.043, 0.0]
+    - [0.043, 0.0, 0.0]
+    - [0.0, -0.043, 0.0]
+    - [-0.043, 0.0, 0.0]

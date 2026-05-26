@@ -1,0 +1,8 @@
+# YAMNet fine-tune config
+base_model: yamnet.tflite
+classes: [broken_glass, child_crying, object_falling, door_chime, shouting, background]
+sample_rate: 16000
+clip_length_s: 2.0
+epochs: 50
+batch_size: 32
+output_dir: ../models/trained/sound_yamnet

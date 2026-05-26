@@ -1,0 +1,41 @@
+# ---- Core perception ----
+ultralytics>=8.2.0
+opencv-python>=4.9
+mediapipe>=0.10
+pyzbar>=0.1.9
+pillow>=10.0
+
+# ---- Audio ----
+faster-whisper>=1.0
+silero-vad>=4.0
+sounddevice>=0.4
+soundfile>=0.12
+pyaudio
+
+# ---- Speech / dialog ----
+openai-whisper
+SpeechRecognition
+gTTS
+pygame
+
+# ---- ML / NLP ----
+torch>=2.2
+transformers>=4.40
+open-clip-torch>=2.24
+tensorflow>=2.15            # for YAMNet
+scikit-learn
+
+# ---- Product KB ----
+# sqlite3 is stdlib; sqlite-vss installed separately
+
+# ---- LLM ----
+anthropic>=0.40.0
+openai
+python-dotenv
+
+# ---- Utilities ----
+numpy
+pandas
+pyyaml
+rich
+tqdm

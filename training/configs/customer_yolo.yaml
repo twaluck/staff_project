@@ -1,0 +1,12 @@
+# YOLOv8 training config — customer detector
+task: detect
+mode: train
+model: yolov8n.pt           # starting weights (loaded from models/pretrained/)
+data: ../data/customer_detection.yaml
+epochs: 100
+imgsz: 640
+batch: 16
+device: 0                   # GPU id
+project: ../models/trained
+name: customer_detector
+patience: 30

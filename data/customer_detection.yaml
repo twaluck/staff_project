@@ -1,0 +1,9 @@
+# YOLO data config — customer detection
+# Used by: training/train_customer_detector.py
+# Classes: adult, child, elderly, staff_uniform (optional), mask_worn
+path: ./data/customer_detection
+train: images/train
+val: images/val
+names:
+  0: person
+  1: staff

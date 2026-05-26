@@ -1,0 +1,17 @@
+# YOLO data config — product detection on shelves
+# Used by: training/train_product_recognizer.py (initial YOLO stage)
+# Downstream CLIP retrieval uses the cropped region for fine-grained SKU ID.
+path: ./data/product_recognition
+train: images/train
+val: images/val
+names:
+  0: onigiri
+  1: bento
+  2: sandwich
+  3: drink_bottle
+  4: drink_can
+  5: snack_bag
+  6: hot_food
+  7: bakery
+  8: alcohol
+  9: tobacco
