@@ -14,14 +14,21 @@ robot:
     audio_buffer_seconds: 0
     camera_indicator_led: true
 llm:
+  # Single-model setup (corrector dropped — Whisper-medium is clean enough).
   # Mac dev  → backend: "claude"  (Ollama 0.22.1 incompatible with macOS 26 Metal API)
   # Jetson   → backend: "ollama"  (ARM Linux + CUDA, no Metal issues)
   # CI/test  → backend: "auto"    (tries Ollama, falls back to Claude after 3 failures)
   backend: "auto"
-  model: "qwen2.5:3b"      # used when backend is "ollama"; ignored for Claude
+  # Recommended: qwen2.5:3b-instruct-q4_K_M (~2 GB RAM, ~30 tok/s on Jetson)
+  # Pull with:   ollama pull qwen2.5:3b-instruct-q4_K_M
+  model: "qwen2.5:3b-instruct-q4_K_M"
 safety:
   alcohol_tobacco_requires_staff: true
   emergency_words:
     - "助けて"
     - "help"
     - "救急車"
+simulator:
+  # Robot-body sim in the Ubuntu VM. Replace with your VM's IP (Step 3).
+  # Override per-machine with env var ROBOT_SIM_URL.
+  url: "http://192.168.x.x:5000"

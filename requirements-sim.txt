@@ -1,0 +1,11 @@
+# Minimal requirements for run_simulator.py on a VM or low-spec machine.
+# No camera, no microphone, no Whisper, no YOLO — text-only demo.
+#
+# Install:
+#   pip install -r requirements-sim.txt
+#   pip install -e .   (installs the project package, core deps only)
+anthropic>=0.40.0
+python-dotenv
+pyyaml
+rich
+requests

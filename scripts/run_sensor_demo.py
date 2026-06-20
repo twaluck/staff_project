@@ -19,11 +19,15 @@ macOS extra (if sounddevice fails):
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
 import time
 from datetime import datetime
+
+import numpy as np
 
 try:
     from dotenv import load_dotenv
@@ -31,6 +35,7 @@ try:
 except ImportError:
     pass
 
+import platform
 import cv2
 
 from conbini_robot.perception.vision.customer_detector import CustomerDetector
@@ -52,38 +57,92 @@ except ImportError:
 
 # ── TTS (serialised — both threads share this lock) ───────────────────────────
 
-_speak_lock = threading.Lock()
+_speak_lock    = threading.Lock()
+# Half-duplex gate: set while robot is speaking + post-speech cooldown.
+# Mic thread discards audio (including robot echo) while this is set.
+_robot_speaking = threading.Event()
+
+
+# TTS priority:
+#   macOS  → `say`      (built-in, instant, offline)
+#   Linux  → `espeak-ng` (offline, install: sudo apt install espeak-ng)
+#   Both   → gTTS+pygame as final internet fallback
+_IS_MACOS    = platform.system() == "Darwin"
+_HAVE_SAY    = _IS_MACOS and shutil.which("say") is not None
+_HAVE_ESPEAK = (not _IS_MACOS) and shutil.which("espeak-ng") is not None
+
+_SAY_VOICES = {
+    "ja": "Kyoko",       # default Japanese voice bundled with macOS
+    "en": "Samantha",    # default US English voice
+}
+# espeak-ng voice codes
+_ESPEAK_VOICES = {
+    "ja": "ja",
+    "en": "en-us",
+}
 
 
 def speak(text: str, lang: str = "ja") -> None:
     print(f"  [ROBOT] {text}")
 
     def _play():
-        with _speak_lock:
-            try:
-                from gtts import gTTS
-                import pygame
+        _robot_speaking.set()
+        try:
+            with _speak_lock:
+                # Path A — macOS `say` (fast, offline, no network)
+                _used_tts = False
+                if _HAVE_SAY:
+                    voice = _SAY_VOICES.get(lang[:2], "Samantha")
+                    try:
+                        subprocess.run(["say", "-v", voice, text],
+                                       check=False, timeout=15)
+                        _used_tts = True
+                    except Exception as e:
+                        print(f"[TTS WARN] `say` failed: {e}; falling back")
 
-                if not pygame.mixer.get_init():
-                    pygame.mixer.init()
+                # Path B — Linux espeak-ng (offline, no network)
+                if not _used_tts and _HAVE_ESPEAK:
+                    voice = _ESPEAK_VOICES.get(lang[:2], "en-us")
+                    try:
+                        subprocess.run(
+                            ["espeak-ng", "-v", voice, "-s", "150", text],
+                            check=False, timeout=15,
+                        )
+                        _used_tts = True
+                    except Exception as e:
+                        print(f"[TTS WARN] espeak-ng failed: {e}; falling back to gTTS")
 
-                with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f:
-                    gTTS(text=text, lang=lang[:2]).save(f.name)
-                    path = f.name
+                # Path C — gTTS + pygame (needs internet — last resort)
+                if not _used_tts:
+                    try:
+                        from gtts import gTTS
+                        import pygame
 
-                pygame.mixer.music.load(path)
-                pygame.mixer.music.play()
+                        if not pygame.mixer.get_init():
+                            pygame.mixer.init()
 
-                while pygame.mixer.music.get_busy():
-                    time.sleep(0.05)
+                        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f:
+                            gTTS(text=text, lang=lang[:2]).save(f.name)
+                            path = f.name
 
-                try:
-                    os.unlink(path)
-                except Exception as e:
-                    print(f"[WARN] file cleanup: {e}")
+                        pygame.mixer.music.load(path)
+                        pygame.mixer.music.play()
 
-            except Exception as e:
-                print(f"[TTS ERROR] {e}")
+                        while pygame.mixer.music.get_busy():
+                            time.sleep(0.05)
+
+                        try:
+                            os.unlink(path)
+                        except Exception:
+                            pass
+
+                    except Exception as e:
+                        print(f"[TTS ERROR] {e}")
+        finally:
+            # Post-speech cooldown: mic stays muted 500 ms so echo doesn't
+            # get transcribed as customer speech.
+            time.sleep(0.5)
+            _robot_speaking.clear()
 
     threading.Thread(target=_play, daemon=True).start()
 
@@ -177,7 +236,7 @@ def _try_speak_farewell(lang: str) -> None:
 
 # ── LLM assistant (initialized in main()) ────────────────────────────────────
 
-_assistant: dict | None = None
+_assistant: LLMAssistant | None = None
 
 
 # ── Intent keyword classifier ─────────────────────────────────────────────────
@@ -216,10 +275,15 @@ def _on_transition(old: State, new: State, ws: WorldState, sm: StateMachine) -> 
     tl   = lang[:2]
 
     if new == State.GREETING:
+        # Don't interrupt an active conversation — camera may re-detect the
+        # same customer and re-trigger GREETING while they're mid-sentence.
+        with _session_lock:
+            already_active = _session["activated"]
+        if already_active:
+            return
         _reset_session()
         if _assistant:
-            _assistant["corrector"].reset()
-            _assistant["chat"].reset()
+            _assistant.reset()
         sm.mark_greeted(ws)   # prevent re-greeting the same person
         phrase = choose_greeting(
             age_bracket="adult",
@@ -229,8 +293,12 @@ def _on_transition(old: State, new: State, ws: WorldState, sm: StateMachine) -> 
         speak(phrase, lang=tl)
 
     elif new == State.LISTENING:
-        speak("何かお探しでしょうか？" if lang == "ja" else "How can I help you?", lang=tl)
-        _set_activated()    # robot asked a question — any reply counts as direct address
+        # Only speak the prompt if robot hasn't been activated yet.
+        with _session_lock:
+            already_active = _session["activated"]
+        if not already_active:
+            speak("何かお探しでしょうか？" if lang == "ja" else "How can I help you?", lang=tl)
+            _set_activated()    # robot asked a question — any reply counts as direct address
 
     elif new == State.ASSISTING:
         _set_had_interaction()
@@ -262,10 +330,21 @@ def _mic_thread(bus: EventBus) -> None:
         return
 
     try:
-        vad = VAD()
-        sr  = SpeechRecognizer(model_size="medium")
-        lid = LanguageID(model=sr._model)
-        print("[INFO] Audio pipeline ready (VAD + Whisper medium + ASR correction).")
+        # 600 ms silence: long enough for natural pauses, short enough to feel
+        # responsive.  (400 ms cut off mid-sentence; 700 ms felt too sluggish.)
+        vad = VAD(min_silence_ms=600)
+        # "small" + beam_size=1 (greedy): ~3× faster than medium with minimal
+        # accuracy loss for short in-store utterances.
+        # Swap to "large-v3" on Jetson GPU for production.
+        # On Jetson (CUDA available): use large-v3 + cuda for best accuracy.
+        # On Mac/PC dev: keep small for speed.
+        import torch
+        _is_jetson = torch.cuda.is_available() and "tegra" in open("/proc/cpuinfo").read().lower() if os.path.exists("/proc/cpuinfo") else False
+        _model_size   = "large-v3" if _is_jetson else "small"
+        _device       = "cuda"     if _is_jetson else "cpu"
+        _compute_type = "float16"  if _is_jetson else "int8"
+        sr  = SpeechRecognizer(model_size=_model_size, device=_device, compute_type=_compute_type)
+        print("[INFO] Audio pipeline ready (VAD + Whisper medium, lang auto-detect).")
     except Exception as e:
         print(f"[WARN] Audio pipeline failed to load: {e}")
         return
@@ -279,81 +358,44 @@ def _mic_thread(bus: EventBus) -> None:
             last_process_time = time.time()
             while not _mic_stop.is_set():
                 chunk, _ = stream.read(CHUNK_SAMPLES)
+
+                # Half-duplex: while robot is speaking (or in post-speech
+                # cooldown) discard audio so we never transcribe our own voice.
+                if _robot_speaking.is_set():
+                    vad.reset()          # clear any partial speech state
+                    buffer_audio = []
+                    continue
+
                 ev = vad.process(chunk.flatten())
                 buffer_audio.extend(chunk.flatten())
 
-                # --- Real-time partial processing every 0.5s ---
-                if time.time() - last_process_time > 0.5 and len(buffer_audio) > 0:
-                    audio_partial = buffer_audio.copy()
+                # Realtime partial processing was removed: it competed with the
+                # speech_end block below and produced duplicate LLM responses
+                # for every utterance. The speech_end handler alone is enough.
+                # buffer_audio is only flushed so it doesn't grow unbounded
+                # during long silent sessions.
+                if len(buffer_audio) > 8 * SAMPLE_RATE:    # > 8 s of audio
                     buffer_audio = []
-                    last_process_time = time.time()
-
-                    try:
-                        lid_result = lid.detect(audio_partial)
-                        lang       = lid_result["lang"]
-                        conf       = lid_result["confidence"]
-                        _set_lang(lang, conf)
-
-                        result = sr.transcribe(audio_partial, language=lang)
-                        text   = result["text"].strip()
-                        if not text:
-                            continue
-
-                        # --- ASR Correction using LLM ---
-                        if _assistant:
-                            try:
-                                corrected = _assistant["corrector"].ask(
-                                    f"音声認識結果を自然な文章に修正してください:\n{text}",
-                                    lang
-                                )
-                                if corrected:
-                                    text = corrected.strip()
-                            except Exception as e:
-                                print(f"[ASR CORRECTION ERROR] {e}")
-
-                        print(f"  [REALTIME/{lang.upper()}] {text}")
-
-                        # Quick response only when customer has addressed the robot
-                        with _session_lock:
-                            is_activated = _session["activated"]
-                        if is_activated and _assistant:
-                            response = _assistant["chat"].ask(text, lang)
-                            speak(response, lang=lang[:2])
-
-                    except Exception as e:
-                        print(f"[REALTIME ERROR] {e}")
 
                 if ev is None or ev["type"] != "speech_end":
                     continue
 
-                audio      = ev["audio"]
-                lid_result = lid.detect(audio)
-                lang       = lid_result["lang"]
-                conf       = lid_result["confidence"]
-                _set_lang(lang, conf)
-
-                result = sr.transcribe(audio, language=lang)
+                # Single Whisper call does transcription AND language ID.
+                # Saves the ~1–2 s the separate LanguageID call used to cost.
+                audio  = ev["audio"]
+                result = sr.transcribe(audio, language=None)
                 text   = result["text"].strip()
                 if not text:
                     continue
 
-                # --- ASR Correction using LLM ---
-                if _assistant:
-                    try:
-                        corrected = _assistant["corrector"].ask(
-                            f"""
-以下は音声認識結果です。発音の違いや誤認識が含まれている可能性があります。
-自然で正しい{ '日本語' if lang == 'ja' else 'English' }に修正してください。
+                detected = result.get("language", "ja")
+                lang     = detected if detected in ("ja", "en") else "ja"
+                conf     = result.get("language_probability", 0.0)
+                _set_lang(lang, conf)
 
-{text}
-""",
-                            lang
-                        )
-                        if corrected:
-                            text = corrected.strip()
-                    except Exception as e:
-                        print(f"[ASR CORRECTION ERROR] {e}")
-
+                # ASR correction via LLM was removed — Whisper-medium output
+                # is clean enough that the extra LLM round-trip mostly added
+                # latency (and occasionally hallucinated wrong corrections).
                 print(f"  [CUSTOMER/{lang.upper()}] {text}")
 
                 # ── Explicit language-switch detection ────────────────────────
@@ -361,15 +403,13 @@ def _mic_thread(bus: EventBus) -> None:
                 if "日本語で" in text or "にほんごで" in text:
                     _lock_lang("ja")
                     if _assistant:
-                        _assistant["corrector"].reset()
-                        _assistant["chat"].reset()
+                        _assistant.reset()
                     speak("はい、日本語でお話しします。", lang="ja")
                     continue
                 if any(k in t_lower for k in ("in english", "speak english", "english please")):
                     _lock_lang("en")
                     if _assistant:
-                        _assistant["corrector"].reset()
-                        _assistant["chat"].reset()
+                        _assistant.reset()
                     speak("Of course, I'll speak in English.", lang="en")
                     continue
 
@@ -422,23 +462,28 @@ def _mic_thread(bus: EventBus) -> None:
                                  "language": lang, "lang_conf": {lang: conf}, "intent": intent})
 
                 elif intent == "find_product":
-                    # Use LLM for a specific, natural product-search response
-                    # regardless of which state the robot is currently in.
+                    # Stream LLM response sentence-by-sentence so TTS starts on
+                    # the first sentence while the model generates the rest.
                     _set_had_interaction()
                     if _assistant:
-                        response = _assistant["chat"].ask(text, lang)
+                        for sentence in _assistant.ask_stream(text, lang):
+                            speak(sentence, lang=lang[:2])
                     else:
-                        response = "少々お待ちください。" if lang == "ja" else "One moment, please."
-                    speak(response, lang=lang[:2])
+                        speak("少々お待ちください。" if lang == "ja" else "One moment, please.", lang=lang[:2])
+                    # Flush audio that accumulated while LLM was generating.
+                    buffer_audio = []
+                    vad.reset()
                     bus.publish({"type": "intent_detected", "text": text,
                                  "language": lang, "lang_conf": {lang: conf}, "intent": intent})
 
                 elif intent == "unknown":
                     if _assistant:
-                        response = _assistant["chat"].ask(text, lang)
+                        for sentence in _assistant.ask_stream(text, lang):
+                            speak(sentence, lang=lang[:2])
                     else:
-                        response = "少々お待ちください。" if lang == "ja" else "One moment, please."
-                    speak(response, lang=lang[:2])
+                        speak("少々お待ちください。" if lang == "ja" else "One moment, please.", lang=lang[:2])
+                    buffer_audio = []
+                    vad.reset()
 
                 else:
                     # Catch-all: forward to state machine (e.g. future intents)
@@ -457,7 +502,14 @@ def _mic_thread(bus: EventBus) -> None:
 # ── Main loop ──────────────────────────────────────────────────────────────────
 
 def _build_assistant() -> LLMAssistant:
-    """Load store + robot configs and return a configured LLMAssistant."""
+    """Load store + robot configs and return a single configured LLMAssistant.
+
+    NOTE: previously this loaded TWO models (a "corrector" for ASR clean-up and
+    a "chat" model for replies), which cost ~8–10 GB of RAM — too much for the
+    Jetson Orin NX alongside YOLO + Whisper. The corrector was dropped because
+    Whisper-medium output is already clean enough; the chat model now handles
+    everything. Recommended model: qwen2.5:3b-instruct-q4_K_M (~2 GB RAM).
+    """
     import yaml
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
@@ -478,27 +530,15 @@ def _build_assistant() -> LLMAssistant:
     hours_map  = store.get("opening_hours", {})
     opening_hours = hours_map.get("weekday", "6:00-23:00")
 
-    llm_cfg    = robot_cfg.get("llm", {})
-    # --- Two-model setup ---
-    correction_model = llm_cfg.get("correction_model", "qwen2.5:7b")
-    chat_model       = llm_cfg.get("chat_model", "llama3:8b")
+    llm_cfg = robot_cfg.get("llm", {})
+    model   = llm_cfg.get("model", "qwen2.5:3b-instruct-q4_K_M")
 
-    assistant = {
-        "corrector": LLMAssistant(
-            backend=llm_cfg.get("backend", "auto"),
-            model=correction_model,
-            store_name=store_name,
-            opening_hours=opening_hours,
-        ),
-        "chat": LLMAssistant(
-            backend=llm_cfg.get("backend", "auto"),
-            model=chat_model,
-            store_name=store_name,
-            opening_hours=opening_hours,
-        )
-    }
-
-    return assistant
+    return LLMAssistant(
+        backend=llm_cfg.get("backend", "auto"),
+        model=model,
+        store_name=store_name,
+        opening_hours=opening_hours,
+    )
 
 
 def main() -> int:

@@ -19,10 +19,15 @@ Pull model:      ollama pull qwen2.5:7b
 from __future__ import annotations
 
 import json
+import re
 import urllib.request
 import urllib.error
+from collections.abc import Iterator
 
-_OLLAMA_URL  = "http://localhost:11434"
+# Allow overriding via env var so the VM can point to the Mac's Ollama:
+#   export OLLAMA_HOST=http://192.168.64.1:11434
+import os as _os
+_OLLAMA_URL = _os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
 _FALLBACK_JA = "少々お待ちください。"
 _FALLBACK_EN = "One moment, please."
 
@@ -83,6 +88,7 @@ class LLMAssistant:
 
         if self._ollama_ok:
             print(f"[LLM] Ollama ready  ({self._model})")
+            self._warmup()
         elif self._claude:
             print("[LLM] Ollama not found — using Claude API fallback.")
         else:
@@ -112,6 +118,39 @@ class LLMAssistant:
             self._history.pop()   # discard the failed user turn
 
         return response
+
+    def ask_stream(self, text: str, lang: str = "ja") -> Iterator[str]:
+        """
+        Like ask() but yields complete sentences as they arrive from the LLM,
+        so TTS can start on sentence 1 while the model is still generating 2+.
+
+        Usage:
+            full = []
+            for sentence in assistant.ask_stream(text, lang):
+                speak(sentence, lang=lang)
+                full.append(sentence)
+            # history is updated automatically after the generator is exhausted.
+        """
+        if self._history and self._last_lang is not None and lang != self._last_lang:
+            self._history = []
+        self._last_lang = lang
+        self._history.append({"role": "user", "content": text})
+
+        full_response: list[str] = []
+        success = False
+        try:
+            for sentence in self._stream_sentences(lang):
+                full_response.append(sentence)
+                success = True
+                yield sentence
+        finally:
+            combined = " ".join(full_response).strip()
+            if success and combined:
+                self._history.append({"role": "assistant", "content": combined})
+                if len(self._history) > self.MAX_HISTORY:
+                    self._history = self._history[-self.MAX_HISTORY:]
+            else:
+                self._history.pop()   # discard failed user turn
 
     def reset(self) -> None:
         """Clear conversation history. Call when a new customer session starts."""
@@ -162,7 +201,116 @@ class LLMAssistant:
 
         return fallback, False
 
+    # ── Streaming helpers ─────────────────────────────────────────────────────
+
+    # Sentence-boundary pattern: Japanese/English ending punctuation.
+    _SENT_END = re.compile(r'[。！？…!?]+|(?<=[^\d])\.(?=\s|$)')
+
+    def _stream_sentences(self, lang: str) -> Iterator[str]:
+        """
+        Pull token stream from the active backend and yield one complete
+        sentence at a time.  Falls through to canned phrase on any error.
+        """
+        fallback = _FALLBACK_JA if lang == "ja" else _FALLBACK_EN
+        buf = ""
+
+        try:
+            if self._backend == "ollama" or (self._backend == "auto" and self._ollama_ok):
+                token_iter = self._stream_ollama(lang)
+            elif self._claude:
+                token_iter = self._stream_claude(lang)
+            else:
+                yield fallback
+                return
+
+            for token in token_iter:
+                buf += token
+                # Yield every complete sentence found in the buffer.
+                while True:
+                    m = self._SENT_END.search(buf)
+                    if not m:
+                        break
+                    sentence = buf[: m.end()].strip()
+                    buf = buf[m.end() :]
+                    if sentence:
+                        yield sentence
+
+            # Yield any trailing text without terminal punctuation.
+            buf = buf.strip()
+            if buf:
+                yield buf
+
+        except Exception as e:
+            print(f"[WARN] LLM stream error: {e}")
+            yield fallback
+
+    def _stream_ollama(self, lang: str) -> Iterator[str]:
+        """Yield raw token strings from Ollama's streaming API."""
+        payload = {
+            "model":    self._model,
+            "messages": [
+                {"role": "system", "content": self._build_system(lang)},
+                *self._history,
+            ],
+            "stream":  True,
+            "options": {"num_predict": 120, "temperature": 0.7},
+        }
+        req = urllib.request.Request(
+            f"{_OLLAMA_URL}/api/chat",
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            for raw_line in resp:
+                line = raw_line.decode().strip()
+                if not line:
+                    continue
+                try:
+                    obj = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                token = obj.get("message", {}).get("content", "")
+                if token:
+                    yield token
+                if obj.get("done"):
+                    break
+
+    def _stream_claude(self, lang: str) -> Iterator[str]:
+        """Yield raw token strings from the Claude streaming API."""
+        with self._claude.messages.stream(
+            model="claude-haiku-4-5-20251001",
+            max_tokens=120,
+            system=self._build_system(lang),
+            messages=self._history,
+        ) as stream:
+            for text in stream.text_stream:
+                yield text
+
     # ── Ollama ────────────────────────────────────────────────────────────────
+
+    def _warmup(self) -> None:
+        """
+        Send a minimal dummy request so Ollama loads model weights into memory
+        now, not on the first real customer query.  Runs silently; errors are
+        ignored — warmup failure doesn't affect operation.
+        """
+        try:
+            print("[LLM] Warming up model…", end=" ", flush=True)
+            payload = {
+                "model":    self._model,
+                "messages": [{"role": "user", "content": "hi"}],
+                "stream":  False,
+                "options": {"num_predict": 1, "temperature": 0.0},
+            }
+            req = urllib.request.Request(
+                f"{_OLLAMA_URL}/api/chat",
+                data=json.dumps(payload).encode(),
+                headers={"Content-Type": "application/json"},
+            )
+            urllib.request.urlopen(req, timeout=30)
+            print("ready.")
+        except Exception as e:
+            print(f"(warmup skipped: {e})")
 
     def _probe_ollama(self) -> bool:
         try:

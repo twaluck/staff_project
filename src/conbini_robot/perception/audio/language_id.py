@@ -32,16 +32,21 @@ class LanguageID:
     ):
         self._model = model or WhisperModel("tiny", device=device, compute_type="int8")
 
-    def detect(self, audio: np.ndarray) -> dict:
+    def detect(self, audio) -> dict:
         """
         Identify language from an audio clip (float32, 16 kHz mono).
         Only the first 1.5 s is used for speed.
+
+        Accepts numpy arrays, lists, or any sequence convertible to float32.
 
         Returns:
           {'lang': 'ja', 'confidence': 0.95}
           {'lang': 'en', 'confidence': 0.88}
           {'lang': 'ja', 'confidence': 0.0}   # fallback when below threshold
         """
+        # Defensive: faster-whisper crashes with a confusing "File object has
+        # no read() method" if given anything other than a contiguous ndarray.
+        audio = np.asarray(audio, dtype=np.float32)
         clip = audio[:_CLIP_SAMPLES]
         _, info = self._model.transcribe(
             clip,

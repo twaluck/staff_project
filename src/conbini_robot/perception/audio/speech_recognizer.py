@@ -24,25 +24,31 @@ class SpeechRecognizer:
         self._model = WhisperModel(model_size, device=device, compute_type=compute_type)
         self._vocabulary: list[str] = vocabulary or []
 
-    def transcribe(self, audio: np.ndarray, language: str = "ja") -> dict:
+    def transcribe(self, audio, language: str | None = "ja") -> dict:
         """
         Transcribe a float32 16 kHz mono numpy array.
 
-        audio    : numpy float32 array at 16 kHz (from VAD speech_end event)
-        language : 'ja' or 'en'  — pass the result of LanguageID.detect()
+        audio    : numpy float32 array at 16 kHz (from VAD speech_end event).
+                   Also accepts a list of floats — coerced to ndarray here.
+        language : 'ja' or 'en' — or **None** to auto-detect.
+                   Auto-detect saves a separate LanguageID call (~1–2 s).
 
         Returns:
           {
-            'text':     str,            # full transcript
-            'language': str,            # language code whisper detected
-            'segments': list[dict],     # [{start, end, text}, ...]
+            'text':                  str,
+            'language':              str,    # what whisper decided
+            'language_probability':  float,  # 0.0 if not auto-detected
+            'segments':              list[dict],
           }
         """
+        # Defensive: faster-whisper interprets non-array inputs as file paths
+        # and errors out with "File object has no read() method".
+        audio = np.asarray(audio, dtype=np.float32)
         prompt = ", ".join(self._vocabulary) if self._vocabulary else None
         segments_iter, info = self._model.transcribe(
             audio,
             language=language,
-            beam_size=5,
+            beam_size=1,        # greedy — 2-3× faster, minimal WER delta for short utterances
             initial_prompt=prompt,
             vad_filter=False,   # VAD already handled upstream by vad.py
         )
@@ -50,9 +56,12 @@ class SpeechRecognizer:
             {"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()}
             for s in segments_iter
         ]
+        # info.language_probability is only meaningful when language=None
+        lang_prob = float(getattr(info, "language_probability", 0.0) or 0.0)
         return {
             "text": " ".join(s["text"] for s in segments).strip(),
             "language": info.language,
+            "language_probability": round(lang_prob, 3),
             "segments": segments,
         }
 

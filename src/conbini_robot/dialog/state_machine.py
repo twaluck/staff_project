@@ -23,9 +23,9 @@ _EMERGENCY_SOUNDS = {"shouting", "child_crying", "broken_glass"}
 
 
 class StateMachine:
-    GREET_HOLD_S      = 3.0    # stay in GREETING this long before moving to LISTENING
-    IDLE_TIMEOUT_S    = 8.0    # return to IDLE if no customer detected for this long
-    LISTEN_TIMEOUT_S  = 30.0   # give up waiting for speech after this long
+    GREET_HOLD_S      = 1.0    # stay in GREETING this long before moving to LISTENING
+    IDLE_TIMEOUT_S    = 3.0    # return to IDLE if no customer detected for this long
+    LISTEN_TIMEOUT_S  = 20.0   # give up waiting for speech after this long
     ALERT_CLEAR_S     = 30.0   # auto-clear ALERTING if no acknowledgement
     GREETING_COOLDOWN_S = 300.0  # don't re-greet the same person for 5 minutes
 
