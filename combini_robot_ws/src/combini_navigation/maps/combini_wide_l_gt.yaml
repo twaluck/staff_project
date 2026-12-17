@@ -1,0 +1,9 @@
+# Ground-truth map of layout 'combini_wide_l' rasterised from collision boxes
+# by generate_store.py. Frame: map == entrance-relative odom frame (origin at spawn).
+image: combini_wide_l_gt.pgm
+mode: trinary
+resolution: 0.05
+origin: [-2.7, -10.7, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

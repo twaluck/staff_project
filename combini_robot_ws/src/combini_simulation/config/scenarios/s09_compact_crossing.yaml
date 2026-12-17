@@ -1,0 +1,12 @@
+name: s09_compact_crossing
+description: Narrow-aisle compact store; a customer steps out of the cross aisle between gondolas A and B (1.2 m wide) across the centre aisle while the robot guides to the bento shelf.
+hypothesis: Same qualitative behaviour as s03 (stop, resume, arrive) in a different layout.
+layout: combini_compact
+seed: 0
+sensor_config: lidar
+time_limit_s: 300
+pedestrians:
+  - {name: p1, behavior: cross, waypoints: [[-1.6, -1.575], [1.6, -1.575]], speed: 0.8, trigger_distance: 1.2, trigger_point: [0.0, -1.575], jitter: 0.1}
+static_obstacles: []
+tasks:
+  - {destination: bento_shelf, timeout_s: 240}

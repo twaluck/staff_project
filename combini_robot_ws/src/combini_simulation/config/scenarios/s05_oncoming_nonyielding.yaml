@@ -1,0 +1,20 @@
+name: s05_oncoming_nonyielding
+description: >-
+  Same as s04 but the customer is distracted (e.g. looking at a phone) and
+  notices the robot only 1.5 m ahead (contact_avoidance default). Customers
+  never walk into the robot; set contact_avoidance false for the v1/v2 model
+  where this customer walked through it.
+hypothesis: >-
+  stop controller: the robot stops in the customer's lane and the customer has
+  to stop and squeeze past it (near miss). replan controller: the robot sees
+  the customer 3 m ahead and moves aside before they meet (larger clearance,
+  no stop).
+layout: combini_store
+seed: 0
+sensor_config: lidar
+time_limit_s: 300
+pedestrians:
+  - {name: p1, behavior: waypoint, waypoints: [[0.1, 6.5], [0.1, -6.0]], speed: 0.9, mode: once, start_delay: 3.0, react_to_robot: false, jitter: 0.1}
+static_obstacles: []
+tasks:
+  - {destination: drink_fridge, timeout_s: 240}

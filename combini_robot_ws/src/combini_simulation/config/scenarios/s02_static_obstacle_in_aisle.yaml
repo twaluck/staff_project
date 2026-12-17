@@ -1,0 +1,12 @@
+name: s02_static_obstacle_in_aisle
+description: A cardboard box left in the centre aisle on the only lane to the goal.
+hypothesis: The lane-graph controller stops in front of the box, waits 20 s and reports blocked (it cannot detour); a planner-based baseline should detour.
+layout: combini_store
+seed: 0
+sensor_config: lidar
+time_limit_s: 200
+pedestrians: []
+static_obstacles:
+  - {name: box1, pose: [0.0, -2.0, 0.0], size: [0.5, 0.4, 0.4]}
+tasks:
+  - {destination: bento_shelf, timeout_s: 150}

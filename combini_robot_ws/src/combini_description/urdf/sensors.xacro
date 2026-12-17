@@ -1,0 +1,257 @@
+<?xml version="1.0"?>
+<!--
+  sensors.xacro
+  =============
+  Sensor macros for the combini conbini robot.
+  Sensors installed on real robot:
+    - Pi Camera Module 3  (1×)
+    - BNO055 IMU          (1×)
+    - VL53L0X ToF         (4×, obstacle detection 360°)
+    - HC-SR04 Ultrasonic  (4×, low-obstacle floor detection)
+  NOTE: the real robot does NOT have a LiDAR. The 360° LiDAR below is a
+  simulation-only aid (xacro arg sim_lidar:=false removes it) so that the
+  LiDAR can be ablated against the real ToF + ultrasonic suite.
+
+  Range sensors are simulated as tiny gpu_lidar grids (a few rays covering the
+  sensor's cone). Gazebo publishes gz.msgs.LaserScan on /tof/<side> and
+  /ultrasonic/<side>; combini_control/range_sensors_node turns each grid into a
+  REP-117 sensor_msgs/Range (closest valid return in the cone + datasheet noise)
+  on /range/tof_<side> and /range/ultrasonic_<side>. Every sensor sets
+  <gz_frame_id> to its URDF link so ROS frame ids match TF (by default Gazebo
+  would name frames "combini_robot/<lumped link>/<sensor>").
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+
+  <!-- ══════════════════════════════════════
+       CAMERA  (Pi Camera Module 3)
+       parent : head_link (typically)
+       xyz    : position offset from parent
+       rpy    : orientation (0 0 0 = looking forward)
+  ══════════════════════════════════════ -->
+  <xacro:macro name="camera_sensor" params="parent xyz rpy">
+
+    <link name="camera_link">
+      <visual>
+        <!-- Frame origin is the front of the lens; the PCB mounts to the forehead. -->
+        <origin xyz="-0.0075 0 0"/>
+        <geometry><box size="0.009 0.025 0.024"/></geometry>
+        <material name="black"/>
+      </visual>
+      <visual>
+        <origin xyz="-0.0015 0 0" rpy="0 ${pi/2} 0"/>
+        <geometry><cylinder radius="0.006" length="0.003"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
+      <collision>
+        <origin xyz="-0.006 0 0"/>
+        <geometry><box size="0.012 0.025 0.024"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.030"/>
+        <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+      </inertial>
+    </link>
+
+    <joint name="camera_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="camera_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+
+    <!-- Optical frame (Z forward, X right, Y down — ROS camera convention) -->
+    <link name="camera_optical_link"/>
+    <joint name="camera_optical_joint" type="fixed">
+      <parent link="camera_link"/>
+      <child link="camera_optical_link"/>
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+
+  </xacro:macro>
+
+
+  <!-- ══════════════════════════════════════
+       IMU  (BNO055, I²C)
+       Tiny 11.5×11.5×4 mm package
+  ══════════════════════════════════════ -->
+  <xacro:macro name="imu_sensor" params="parent xyz rpy">
+
+    <link name="imu_link">
+      <visual>
+        <geometry><box size="0.012 0.012 0.003"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
+      <inertial>
+        <mass value="0.005"/>
+        <inertia ixx="1e-8" ixy="0" ixz="0" iyy="1e-8" iyz="0" izz="1e-8"/>
+      </inertial>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="imu_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+
+  </xacro:macro>
+
+
+  <!-- ══════════════════════════════════════
+       RANGE-SENSOR SIMULATION PARAMETERS
+       (range_sensors_node reads the same cone from the LaserScan message,
+        so changing these here is enough.)
+  ══════════════════════════════════════ -->
+  <xacro:property name="tof_rate"            value="15"/>      <!-- Hz -->
+  <xacro:property name="tof_half_fov"        value="0.2182"/>  <!-- 12.5° -->
+  <xacro:property name="ultrasonic_rate"     value="10"/>      <!-- Hz -->
+  <xacro:property name="ultrasonic_half_fov" value="0.2618"/>  <!-- 15° -->
+
+  <!-- Generic cone range sensor as a small gpu_lidar ray grid.
+       Square grid spanning ±half_fov in azimuth and elevation; the
+       republisher discards the grid corners outside the circular cone and
+       returns within 3 cm of the floor. The vertical pitch sets the smallest
+       low obstacle that is reliably hit above that floor band (about
+       pitch × distance, e.g. 3.75° ≈ 5 cm at 0.8 m); rays are cheap, the
+       cost of a gpu_lidar is dominated by its render pass, not its rays. -->
+  <xacro:macro name="range_ray_sensor"
+               params="link name topic rate h_samples v_samples half_fov min_range max_range">
+    <gazebo reference="${link}">
+      <sensor name="${name}" type="gpu_lidar">
+        <always_on>1</always_on>
+        <update_rate>${rate}</update_rate>
+        <visualize>false</visualize>
+        <topic>${topic}</topic>
+        <gz_frame_id>${link}</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>${h_samples}</samples>
+              <resolution>1</resolution>
+              <min_angle>${-half_fov}</min_angle>
+              <max_angle>${half_fov}</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>${v_samples}</samples>
+              <resolution>1</resolution>
+              <min_angle>${-half_fov}</min_angle>
+              <max_angle>${half_fov}</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>${min_range}</min>
+            <max>${max_range}</max>
+            <resolution>0.001</resolution>
+          </range>
+        </lidar>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+
+  <!-- ══════════════════════════════════════
+       ToF SENSOR  (VL53L0X)
+       One macro — instantiate 4×:
+         front_tof, rear_tof, left_tof, right_tof
+       Sensor body: 4.4×2.4×1 mm (tiny, represented as 5×8×4 mm box)
+  ══════════════════════════════════════ -->
+  <xacro:macro name="tof_sensor" params="prefix parent xyz rpy enable_sim:=true">
+
+    <link name="${prefix}_tof_link">
+      <visual>
+        <!-- Tiny package, colour-coded for viz -->
+        <geometry><box size="0.005 0.008 0.004"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
+      <inertial>
+        <mass value="0.002"/>
+        <inertia ixx="1e-9" ixy="0" ixz="0" iyy="1e-9" iyz="0" izz="1e-9"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_tof_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${prefix}_tof_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+
+    <xacro:if value="${enable_sim}">
+      <!-- VL53L0X: 0.03-2.0 m, 25° full cone. 7x7 ray grid (4.2° pitch) over the cone;
+           noise (≈3 % of range) is added by range_sensors_node, not here. -->
+      <xacro:range_ray_sensor link="${prefix}_tof_link" name="tof_${prefix}"
+        topic="tof/${prefix}" rate="${tof_rate}" h_samples="7" v_samples="7"
+        half_fov="${tof_half_fov}" min_range="0.03" max_range="2.0"/>
+    </xacro:if>
+
+  </xacro:macro>
+
+
+  <!-- ══════════════════════════════════════
+       ULTRASONIC SENSOR  (HC-SR04)
+       One macro — instantiate 4×:
+         front_us, rear_us, left_us, right_us
+       Sensor body: 45×20×15 mm
+       Placed lower than ToF (near floor level) to catch low obstacles
+  ══════════════════════════════════════ -->
+  <xacro:macro name="ultrasonic_sensor" params="prefix parent xyz rpy enable_sim:=true">
+
+    <link name="${prefix}_ultrasonic_link">
+      <visual>
+        <!-- Green PCB look -->
+        <geometry><box size="0.016 0.045 0.015"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
+      <inertial>
+        <mass value="0.008"/>
+        <inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_ultrasonic_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${prefix}_ultrasonic_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+
+    <xacro:if value="${enable_sim}">
+      <!-- HC-SR04: 0.02-4.0 m, ≈30° full beam. 9x9 ray grid (3.75° pitch) over the cone;
+           noise (≈1 cm + 1 % of range) is added by range_sensors_node. -->
+      <xacro:range_ray_sensor link="${prefix}_ultrasonic_link" name="ultrasonic_${prefix}"
+        topic="ultrasonic/${prefix}" rate="${ultrasonic_rate}" h_samples="9" v_samples="9"
+        half_fov="${ultrasonic_half_fov}" min_range="0.02" max_range="4.0"/>
+    </xacro:if>
+
+  </xacro:macro>
+
+  <!-- Gazebo simulation only: 2D LiDAR for Nav2 -->
+  <xacro:macro name="sim_lidar_sensor" params="parent xyz rpy mount_height">
+    <link name="sim_lidar_link">
+      <visual>
+        <origin xyz="0 0 ${-(0.0225 + mount_height/2)}"/>
+        <geometry><cylinder radius="0.020" length="${mount_height}"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${-(0.0225 + mount_height/2)}"/>
+        <geometry><cylinder radius="0.020" length="${mount_height}"/></geometry>
+      </collision>
+      <visual>
+        <geometry><cylinder radius="0.035" length="0.045"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
+      <collision>
+        <geometry><cylinder radius="0.035" length="0.045"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.05"/>
+        <inertia ixx="1e-5" ixy="0" ixz="0"
+                 iyy="1e-5" iyz="0" izz="1e-5"/>
+      </inertial>
+    </link>
+
+    <joint name="sim_lidar_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="sim_lidar_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+  </xacro:macro>
+</robot>

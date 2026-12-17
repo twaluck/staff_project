@@ -1,0 +1,92 @@
+# Compact, dense store for generalisation experiments: 12 x 14 m, three rows
+# of double-sided gondolas (12 shelf faces) with narrow 1.19 m side aisles,
+# endcaps on the centre aisle, eight fridges on the back wall.
+# Same spawn, door and destination keys as 'combini_store', so scenario task
+# lists can be replayed unchanged. Frames: see combini_store.yaml / README.md.
+name: combini_compact
+world_name: combini_store          # keep: gz topics are /world/combini_store/...
+world_file: combini_compact.world
+description: >-
+  Compact 12 x 14 m store, 3 rows of double-sided gondolas, 1.19 m side
+  aisles (lane clearance 0.595 m), 6 endcaps, 8 fridges.
+seed: 20240602
+
+spawn: {x: 0.0, y: -7.0, yaw: 1.5707963267948966}
+
+walls:
+  x_min: -6.1
+  x_max: 6.1
+  y_min: -9.1
+  y_max: 5.1
+  thickness: 0.2
+  height: 3.0
+  door: {x_min: -1.5, x_max: 1.5}
+
+appearance:
+  floor: tiles
+  ceiling: true
+  shadows: false
+  # Point lights are costly with software rendering (~0.2 CPU-s per sim-s
+  # each); add e.g. point_lights: [[-3.0, -5.5], [3.0, -5.5], [-3.0, 1.5], [3.0, 1.5]] for nicer images.
+  point_lights: []
+  ceiling_panels: [[-3.0, -5.5], [3.0, -5.5], [-3.0, 1.5], [3.0, 1.5]]
+
+# Gondola rows at world y = -2.65 (A), -0.5 (B), 1.65 (C); each row is two
+# back-to-back single-sided shelves 0.51 m apart (back panels do not overlap).
+fixtures:
+  # row A
+  - {name: shelf_a_south_left, type: shelf, category: snack, pose: [-3.15, -2.905, 0.0], size: [3.6, 0.45, 1.5], facing: -y}
+  - {name: shelf_a_south_right, type: shelf, category: candy, pose: [3.15, -2.905, 0.0], size: [3.6, 0.45, 1.5], facing: -y}
+  - {name: shelf_a_north_left, type: shelf, category: [snack, candy, snack], pose: [-3.15, -2.395, 0.0], size: [3.6, 0.45, 1.5], facing: +y}
+  - {name: shelf_a_north_right, type: shelf, category: candy, pose: [3.15, -2.395, 0.0], size: [3.6, 0.45, 1.5], facing: +y}
+  # row B
+  - {name: shelf_b_south_left, type: shelf, category: cup_noodle, pose: [-3.15, -0.755, 0.0], size: [3.6, 0.45, 1.5], facing: -y}
+  - {name: shelf_b_south_right, type: shelf, category: cup_noodle, pose: [3.15, -0.755, 0.0], size: [3.6, 0.45, 1.5], facing: -y}
+  - {name: shelf_b_north_left, type: shelf, category: candy, pose: [-3.15, -0.245, 0.0], size: [3.6, 0.45, 1.5], facing: +y}
+  - {name: shelf_b_north_right, type: shelf, category: snack, pose: [3.15, -0.245, 0.0], size: [3.6, 0.45, 1.5], facing: +y}
+  # row C
+  - {name: shelf_c_south_left, type: shelf, category: onigiri, pose: [-3.15, 1.395, 0.0], size: [3.6, 0.45, 1.5], facing: -y}
+  - {name: shelf_c_south_right, type: shelf, category: [onigiri, bento, onigiri], pose: [3.15, 1.395, 0.0], size: [3.6, 0.45, 1.5], facing: -y}
+  - {name: shelf_c_north_left, type: shelf, category: bento, pose: [-3.15, 1.905, 0.0], size: [3.6, 0.45, 1.5], facing: +y}
+  - {name: shelf_c_north_right, type: shelf, category: cup_noodle, pose: [3.15, 1.905, 0.0], size: [3.6, 0.45, 1.5], facing: +y}
+  # endcaps on the centre aisle (0.9 m from the aisle centre line)
+  - {name: endcap_a_left, type: endcap, category: candy, pose: [-1.125, -2.65, 0.0], size: [0.45, 0.9, 1.4], facing: +x}
+  - {name: endcap_a_right, type: endcap, category: snack, pose: [1.125, -2.65, 0.0], size: [0.45, 0.9, 1.4], facing: -x}
+  - {name: endcap_b_left, type: endcap, category: cup_noodle, pose: [-1.125, -0.5, 0.0], size: [0.45, 0.9, 1.4], facing: +x}
+  - {name: endcap_b_right, type: endcap, category: candy, pose: [1.125, -0.5, 0.0], size: [0.45, 0.9, 1.4], facing: -x}
+  - {name: endcap_c_left, type: endcap, category: onigiri, pose: [-1.125, 1.65, 0.0], size: [0.45, 0.9, 1.4], facing: +x}
+  - {name: endcap_c_right, type: endcap, category: snack, pose: [1.125, 1.65, 0.0], size: [0.45, 0.9, 1.4], facing: -x}
+  # back wall fridges
+  - {name: fridge_1, type: fridge, category: drink_bottle, pose: [-3.5, 4.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_2, type: fridge, category: drink_bottle, pose: [-2.5, 4.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_3, type: fridge, category: drink_bottle, pose: [-1.5, 4.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_4, type: fridge, category: milk, pose: [-0.5, 4.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_5, type: fridge, category: milk, pose: [0.5, 4.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_6, type: fridge, category: water, pose: [1.5, 4.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_7, type: fridge, category: water, pose: [2.5, 4.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_8, type: fridge, category: drink_bottle, pose: [3.5, 4.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  # front zone
+  - {name: cashier_counter, type: counter, pose: [4.6, -6.4, 0.0], size: [0.8, 2.0, 0.9], facing: -x}
+  - {name: hot_counter, type: hot_counter, category: hot_food, pose: [4.65, -4.65, 0.0], size: [0.7, 1.1, 0.9], facing: -x}
+  - {name: atm, type: atm, pose: [-5.6, -6.4, 0.0], size: [0.7, 0.5, 1.6], facing: +x}
+  - {name: magazine_rack, type: magazine_rack, category: magazine, pose: [-5.92, -3.73, 0.0], size: [0.12, 2.4, 1.6], facing: +x}
+  - {name: queue_rope, type: checkout_queue_rope, pose: [3.4, -7.8, 0.0], size: [1.6, 0.3, 1.0], facing: -y}
+  - {name: promo_stand, type: promo_stand, category: snack, pose: [-2.4, -5.3, 0.0], size: [0.6, 0.6, 1.3], facing: +x}
+  - {name: trash_bin, type: trash_bin, pose: [-2.4, -8.6, 0.0], size: [0.8, 0.4, 0.9], facing: +y}
+  - {name: basket_stack, type: basket_stack, pose: [2.2, -8.55, 0.0], size: [0.45, 0.35, 0.6], facing: +y}
+
+# Odom frame (odom_x = world_y + 7, odom_y = -world_x, odom_yaw = world_yaw - pi/2).
+destinations:
+  bento_shelf: {x: 7.575, y: -3.15, yaw: 0.0, name_ja: "お弁当・おにぎりの棚", name_en: "Onigiri / Bento", fixture: shelf_c_south_right}
+  snack_shelf: {x: 3.27, y: 3.15, yaw: 0.0, name_ja: "お菓子・スナックの棚", name_en: "Snacks", fixture: shelf_a_south_left}
+  candy_shelf: {x: 3.27, y: -3.15, yaw: 0.0, name_ja: "キャンディーの棚", name_en: "Candy", fixture: shelf_a_south_right}
+  noodle_shelf: {x: 5.425, y: 3.15, yaw: 0.0, name_ja: "カップ麺・麺類の棚", name_en: "Noodles", fixture: shelf_b_south_left}
+  drink_fridge: {x: 10.1, y: 2.5, yaw: 0.0, name_ja: "飲み物の冷蔵棚", name_en: "Drinks", fixture: fridge_2}
+  hot_food_counter: {x: 2.35, y: -3.4, yaw: -1.5707963267948966, name_ja: "ホットスナックのケース", name_en: "Hot food", fixture: hot_counter}
+  cashier: {x: 0.6, y: -3.3, yaw: -1.5707963267948966, name_ja: "レジ", name_en: "Cashier", fixture: cashier_counter}
+  entrance: {x: 0.0, y: 0.0, yaw: 0.0, name_ja: "入口", name_en: "Entrance", fixture: null}
+  atm: {x: 0.6, y: 4.2, yaw: 1.5707963267948966, name_ja: "ATM", name_en: "ATM", fixture: atm}
+  magazine_rack: {x: 3.27, y: 4.9, yaw: 1.5707963267948966, name_ja: "雑誌コーナー", name_en: "Magazines", fixture: magazine_rack}
+
+lanes:
+  aisle: {y: 0.0, x_min: 0.0, x_max: 10.1}

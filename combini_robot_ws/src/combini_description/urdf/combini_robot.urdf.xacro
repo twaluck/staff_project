@@ -1,0 +1,517 @@
+<?xml version="1.0"?>
+<!--
+  combini_robot.urdf.xacro
+  ========================
+  Matches real robot proposal (Project by Tilak, May 2024):
+    Height  : 120 – 130 cm
+    Weight  : 20 – 25 kg
+    DOF     : 10 (Neck 2DOF + Right Arm 4DOF + Left Arm 4DOF)
+    Drive   : Mecanum wheel base (4 wheels, omni-directional)
+    Compute : Raspberry Pi 5 / Jetson Orin Nano
+    Sensors : Pi Camera Module 3, BNO055 IMU, 4x ToF (VL53L0X), 4x Ultrasonic (HC-SR04)
+    Actuator: MG996R ×10 servos via PCA9685, BTS7960 ×2 motor drivers
+    Display : 10.1" chest screen
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"
+       xmlns:gz="http://gazebosim.org/schema" name="combini_robot">
+
+  <!-- ══════════════════════════════════════
+       BUILD ARGUMENTS  (xacro combini_robot.urdf.xacro name:=value)
+         sim_lidar     true|false   add the SIM-ONLY 360° LiDAR (real robot has none)
+         drive         diff|mecanum Gazebo base controller. diff = 4-wheel skid
+                                    steer (historical default); mecanum = holonomic,
+                                    /cmd_vel linear.y strafes (roller friction model)
+         range_sensors true|false   simulate 4× ToF + 4× ultrasonic (gpu_lidar grids)
+         perception_gt true|false   add ground-truth bounding-box + segmentation
+                                    cameras co-located with the Pi camera (CPU heavy)
+         imu_system    true|false   load gz-sim-imu-system from the robot model; set
+                                    false if the world already loads it (else /imu
+                                    is published twice). gazebo.launch.py detects this.
+  ══════════════════════════════════════ -->
+  <xacro:arg name="sim_lidar"     default="true"/>
+  <xacro:arg name="drive"         default="diff"/>
+  <xacro:arg name="range_sensors" default="true"/>
+  <xacro:arg name="perception_gt" default="false"/>
+  <xacro:arg name="imu_system"    default="true"/>
+  <xacro:property name="drive" value="$(arg drive)"/>
+  <xacro:if value="${drive not in ['diff', 'mecanum']}">
+    ${xacro.fatal('drive must be diff or mecanum, got ' + drive)}
+  </xacro:if>
+
+  <xacro:include filename="$(find combini_description)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find combini_description)/urdf/sensors.xacro"/>
+  <xacro:include filename="$(find combini_description)/urdf/gazebo.xacro"/>
+  <xacro:include filename="$(find combini_description)/urdf/arms.xacro"/>
+
+  <!-- ══════════════════════════════════════
+       ROBOT DIMENSIONS  (real-world values)
+  ══════════════════════════════════════ -->
+  <!-- Mecanum base platform (rectangular) -->
+  <xacro:property name="base_w"       value="0.46"/>   <!-- front–back -->
+  <xacro:property name="base_d"       value="0.42"/>   <!-- left–right  -->
+  <xacro:property name="base_h"       value="0.16"/>   <!-- platform height -->
+
+  <!-- Mecanum wheels (12 cm dia) -->
+  <xacro:property name="wheel_radius" value="0.07"/>
+  <xacro:property name="wheel_width"  value="0.04"/>
+  <xacro:property name="wheel_x"      value="0.18"/>
+  <xacro:property name="wheel_y"      value="0.20"/>
+
+  <!-- Body frame: X forward, Y left, Z up. Width is along Y. -->
+  <xacro:property name="torso_w"      value="0.34"/>
+  <xacro:property name="torso_d"      value="0.25"/>
+  <xacro:property name="torso_h"      value="0.58"/>
+
+  <xacro:property name="torso_standoff" value="0.15"/>
+
+  <!-- Head (cube) -->
+  <xacro:property name="head_size"    value="0.22"/>
+
+  <!-- ══════════════════════════════════════
+       BASE FOOTPRINT  (ground contact frame)
+  ══════════════════════════════════════ -->
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <!-- base_link centre sits wheel_radius above ground + half base height -->
+    <origin xyz="0 0 ${wheel_radius + base_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════
+       BASE PLATFORM
+  ══════════════════════════════════════ -->
+  <link name="base_link">
+    <visual>
+      <geometry><box size="${base_w} ${base_d} ${base_h}"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision>
+      <geometry><box size="${base_w} ${base_d} ${base_h}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="8.0"/>
+      <!-- Approx inertia of rectangular platform -->
+      <inertia ixx="0.08" ixy="0" ixz="0"
+               iyy="0.10" iyz="0"
+               izz="0.12"/>
+    </inertial>
+  </link>
+
+  <!-- LED strip around base bottom (visual, emissive blue) -->
+  <link name="led_strip_link">
+    <visual>
+      <geometry><box size="${base_w+0.01} ${base_d+0.01} 0.012"/></geometry>
+      <material name="combini_blue"/>
+    </visual>
+    <inertial>
+      <mass value="0.04"/>
+      <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+    </inertial>
+  </link>
+  <joint name="led_strip_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="led_strip_link"/>
+    <origin xyz="0 0 ${-base_h/2 + 0.018}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════
+       MECANUM WHEELS  (4×, continuous joints)
+       Layout (top view):
+         FL ─── FR        +x = forward
+         |       |         +y = left
+         RL ─── RR
+  ══════════════════════════════════════ -->
+  <xacro:macro name="mecanum_wheel" params="prefix x_sign y_sign roller_x roller_y">
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <!-- cylinder lying on its side (rolls about Y) -->
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+      <xacro:if value="${drive == 'diff'}">
+        <collision>
+          <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+          <geometry>
+            <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+          </geometry>
+        </collision>
+      </xacro:if>
+      <xacro:if value="${drive == 'mecanum'}">
+        <!-- Mecanum: a sphere (single contact point, like the gz-sim
+             mecanum_drive.sdf example) whose friction is anisotropic: full
+             grip along the roller axis fdir1, frictionless across it. -->
+        <collision>
+          <geometry><sphere radius="${wheel_radius}"/></geometry>
+        </collision>
+      </xacro:if>
+      <inertial>
+        <mass value="0.8"/>
+        <inertia ixx="0.001" ixy="0" ixz="0"
+                 iyy="0.001" iyz="0"
+                 izz="0.0016"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="${x_sign * wheel_x} ${y_sign * wheel_y} ${-base_h/2}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.05" friction="0.1"/>
+    </joint>
+
+    <xacro:if value="${drive == 'mecanum'}">
+      <!-- Roller direction expressed in the (lumped) chassis link, so it
+           does not spin with the wheel. base_link is merged into
+           base_footprint by the URDF->SDF fixed-joint lumping. -->
+      <gazebo reference="${prefix}_wheel_link">
+        <collision>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>0.0</mu2>
+                <fdir1 gz:expressed_in="base_footprint">${roller_x} ${roller_y} 0</fdir1>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+
+  <!-- roller_x/y: fdir1 of each wheel, "O"/"X" layout copied from the
+       gz-sim mecanum_drive.sdf demo which MecanumDrive's kinematics expect. -->
+  <xacro:mecanum_wheel prefix="front_left"  x_sign="1"  y_sign="1"  roller_x="1" roller_y="-1"/>
+  <xacro:mecanum_wheel prefix="front_right" x_sign="1"  y_sign="-1" roller_x="1" roller_y="1"/>
+  <xacro:mecanum_wheel prefix="rear_left"   x_sign="-1" y_sign="1"  roller_x="1" roller_y="1"/>
+  <xacro:mecanum_wheel prefix="rear_right"  x_sign="-1" y_sign="-1" roller_x="1" roller_y="-1"/>
+
+  <!-- Battery / power management box (inside base, rear) — visual only -->
+  <link name="battery_link">
+    <visual>
+      <geometry><box size="0.18 0.12 0.10"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <inertial>
+      <mass value="3.5"/>
+      <inertia ixx="0.005" ixy="0" ixz="0" iyy="0.008" iyz="0" izz="0.010"/>
+    </inertial>
+  </link>
+  <joint name="battery_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="battery_link"/>
+    <origin xyz="${-base_w/2 + 0.11} 0 0.02" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════
+       TORSO
+  ══════════════════════════════════════ -->
+  <!-- Rear spine carries the torso above the low LiDAR scan plane. -->
+  <link name="torso_spine_link">
+    <visual>
+      <geometry><box size="0.07 0.065 ${torso_standoff}"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision><geometry><box size="0.07 0.065 ${torso_standoff}"/></geometry></collision>
+    <inertial>
+      <mass value="0.35"/>
+      <inertia ixx="0.00078" ixy="0" ixz="0" iyy="0.00080" iyz="0" izz="0.00027"/>
+    </inertial>
+  </link>
+  <joint name="torso_spine_joint" type="fixed">
+    <parent link="base_link"/><child link="torso_spine_link"/>
+    <origin xyz="-0.09 0 ${(base_h + torso_standoff)/2}"/>
+  </joint>
+  <joint name="torso_joint" type="fixed">
+    <parent link="torso_spine_link"/>
+    <child link="torso_link"/>
+    <origin xyz="0.09 0 ${torso_standoff/2}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="torso_link">
+    <visual>
+      <origin xyz="0 0 ${torso_h/2}" rpy="0 0 0"/>
+      <geometry><box size="${torso_d} ${torso_w} ${torso_h}"/></geometry>
+      <material name="combini_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${torso_h/2}" rpy="0 0 0"/>
+      <geometry><box size="${torso_d} ${torso_w} ${torso_h}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 ${torso_h/2}"/>
+      <mass value="5.0"/>
+      <inertia ixx="${5*(torso_w**2 + torso_h**2)/12}" ixy="0" ixz="0"
+               iyy="${5*(torso_d**2 + torso_h**2)/12}" iyz="0"
+               izz="${5*(torso_d**2 + torso_w**2)/12}"/>
+    </inertial>
+  </link>
+
+  <!-- HSR-inspired lower and upper trim plates make the torso read as a shell. -->
+  <link name="torso_plinth_link">
+    <visual><geometry><box size="${torso_d + 0.04} ${torso_w + 0.02} 0.045"/></geometry><material name="silver"/></visual>
+    <inertial><mass value="0.2"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
+  </link>
+  <joint name="torso_plinth_joint" type="fixed">
+    <parent link="torso_link"/><child link="torso_plinth_link"/>
+    <origin xyz="0 0 0.025" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 10.1" chest display  (257 mm × 160 mm) -->
+  <link name="display_link">
+    <visual>
+      <geometry><box size="0.012 0.257 0.160"/></geometry>
+      <material name="screen_blue"/>
+    </visual>
+    <inertial>
+      <mass value="0.20"/>
+      <inertia ixx="0.0006" ixy="0" ixz="0" iyy="0.0006" iyz="0" izz="0.001"/>
+    </inertial>
+  </link>
+  <joint name="display_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="display_link"/>
+    <origin xyz="${torso_d/2 + 0.006} 0 ${torso_h * 0.61}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Blue accent panel above display -->
+  <link name="chest_accent_link">
+    <visual>
+      <geometry><box size="0.012 0.22 0.06"/></geometry>
+      <material name="combini_blue"/>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+    </inertial>
+  </link>
+  <joint name="chest_accent_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="chest_accent_link"/>
+    <origin xyz="${torso_d/2 + 0.006} 0 ${torso_h * 0.84}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Speaker (below display) -->
+  <link name="speaker_link">
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.018"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </link>
+  <joint name="speaker_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="speaker_link"/>
+    <origin xyz="${torso_d/2 + 0.009} 0.09 ${torso_h * 0.32}" rpy="0 ${pi/2} 0"/>
+  </joint>
+
+  <!-- Servo driver board (PCA9685, inside torso — visual) -->
+  <link name="servo_driver_link">
+    <visual>
+      <geometry><box size="0.065 0.025 0.018"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+  <joint name="servo_driver_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="servo_driver_link"/>
+    <origin xyz="0.06 0.04 ${torso_h * 0.08}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════
+       NECK — 2 DOF
+       DOF 1: neck_pan_joint   (yaw,   Z-axis) ← rotate head L/R
+       DOF 2: neck_tilt_joint  (pitch, Y-axis) ← nod head up/down
+       Mimics MG996R ×2 driven by PCA9685
+  ══════════════════════════════════════ -->
+
+  <!-- Neck column (visual only) -->
+  <link name="neck_pan_link">
+    <visual>
+      <origin xyz="0 0 0.055" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.028" length="0.11"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <inertial>
+      <mass value="0.12"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0"
+               iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <joint name="neck_pan_joint" type="revolute">
+    <parent link="torso_link"/>
+    <child link="neck_pan_link"/>
+    <!-- sits on top of torso -->
+    <origin xyz="0 0 ${torso_h}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <!-- MG996R range ≈ ±90° -->
+    <limit lower="-1.57" upper="1.57" effort="3.0" velocity="1.5"/>
+    <dynamics damping="0.1" friction="0.05"/>
+  </joint>
+
+  <link name="neck_collar_link">
+    <visual><geometry><cylinder radius="0.052" length="0.045"/></geometry><material name="dark_grey"/></visual>
+    <inertial><mass value="0.08"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
+  </link>
+  <joint name="neck_collar_joint" type="fixed">
+    <parent link="neck_pan_link"/><child link="neck_collar_link"/><origin xyz="0 0 0.025" rpy="0 0 0"/>
+  </joint>
+
+  <link name="head_link">
+    <visual>
+      <geometry><box size="${head_size} ${head_size} ${head_size}"/></geometry>
+      <material name="white"/>
+    </visual>
+    <collision>
+      <geometry><box size="${head_size} ${head_size} ${head_size}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.002" ixy="0" ixz="0"
+               iyy="0.002" iyz="0" izz="0.002"/>
+    </inertial>
+  </link>
+
+  <link name="head_cap_link">
+    <visual><geometry><box size="${head_size + 0.025} ${head_size + 0.025} 0.025"/></geometry><material name="combini_blue"/></visual>
+    <inertial><mass value="0.05"/><inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/></inertial>
+  </link>
+  <joint name="head_cap_joint" type="fixed">
+    <parent link="head_link"/><child link="head_cap_link"/><origin xyz="0 0 ${head_size/2 + 0.0125}" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="neck_tilt_joint" type="revolute">
+    <parent link="neck_pan_link"/>
+    <child link="head_link"/>
+    <origin xyz="0 0 0.165" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <!-- Nod range: tilt back 20° / forward 30° -->
+    <limit lower="-0.35" upper="0.52" effort="3.0" velocity="1.5"/>
+    <dynamics damping="0.1" friction="0.05"/>
+  </joint>
+
+  <!-- LED face display (front of head, emissive) -->
+  <link name="face_display_link">
+    <visual>
+      <geometry><box size="0.010 0.14 0.10"/></geometry>
+      <material name="black"/>
+    </visual>
+    <inertial>
+      <mass value="0.04"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </link>
+  <joint name="face_display_joint" type="fixed">
+    <parent link="head_link"/>
+    <child link="face_display_link"/>
+    <origin xyz="${head_size/2 + 0.005} 0 0.01" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Friendly cyan eyes, slightly proud of the black face panel. -->
+  <xacro:macro name="face_eye" params="prefix y">
+    <link name="${prefix}_eye_link">
+      <visual><geometry><sphere radius="0.018"/></geometry><material name="screen_blue"/></visual>
+      <inertial><mass value="0.005"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+    </link>
+    <joint name="${prefix}_eye_joint" type="fixed">
+      <parent link="face_display_link"/><child link="${prefix}_eye_link"/>
+      <origin xyz="0.011 ${y} 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:face_eye prefix="left" y="0.040"/>
+  <xacro:face_eye prefix="right" y="-0.040"/>
+
+  <!-- Microphone (USB mic, top of head) -->
+  <link name="mic_link">
+    <visual>
+      <geometry><cylinder radius="0.014" length="0.032"/></geometry>
+      <material name="black"/>
+    </visual>
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+  <joint name="mic_joint" type="fixed">
+    <parent link="head_link"/>
+    <child link="mic_link"/>
+    <origin xyz="0.04 0 ${head_size/2 + 0.025 + 0.016}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ══════════════════════════════════════
+       SENSORS
+  ══════════════════════════════════════ -->
+
+  <!-- Pi Camera Module 3 (on head, looking forward) -->
+  <xacro:camera_sensor
+    parent="head_link"
+    xyz="${head_size/2 + 0.012} 0 0.083"
+    rpy="0 0 0"/>
+
+  <!-- IMU BNO055 (in base centre) -->
+  <xacro:imu_sensor
+    parent="base_link"
+    xyz="0.02 0 0.04"
+    rpy="0 0 0"/>
+
+  <!-- Gazebo simulation only: virtual 2D LiDAR for Nav2 (sim_lidar:=false
+       removes link, mast and sensor, i.e. the real robot's configuration). -->
+  <xacro:if value="$(arg sim_lidar)">
+    <xacro:sim_lidar_sensor
+      parent="base_link"
+      mount_height="${0.18 - 0.0225 - base_h/2}"
+      xyz="0.12 0 0.18"
+      rpy="0 0 0"/>
+  </xacro:if>
+
+  <!-- 4× ToF sensors VL53L0X (around base, 3 cm above base centre) -->
+  <xacro:tof_sensor enable_sim="$(arg range_sensors)" prefix="front" parent="base_link"
+    xyz="${base_w/2 + 0.0025} 0       0.03" rpy="0 0 0"/>
+  <xacro:tof_sensor enable_sim="$(arg range_sensors)" prefix="rear"  parent="base_link"
+    xyz="${-(base_w/2 + 0.0025)} 0    0.03" rpy="0 0 ${pi}"/>
+  <xacro:tof_sensor enable_sim="$(arg range_sensors)" prefix="left"  parent="base_link"
+    xyz="0  ${base_d/2 + 0.0025}      0.03" rpy="0 0 ${pi/2}"/>
+  <xacro:tof_sensor enable_sim="$(arg range_sensors)" prefix="right" parent="base_link"
+    xyz="0  ${-(base_d/2 + 0.0025)}   0.03" rpy="0 0 ${-pi/2}"/>
+
+  <!-- 4× Ultrasonic sensors HC-SR04 (around base, lower than ToF) -->
+  <xacro:ultrasonic_sensor enable_sim="$(arg range_sensors)" prefix="front" parent="base_link"
+    xyz="${base_w/2 + 0.008} 0       -0.04" rpy="0 0 0"/>
+  <xacro:ultrasonic_sensor enable_sim="$(arg range_sensors)" prefix="rear"  parent="base_link"
+    xyz="${-(base_w/2 + 0.008)} 0    -0.04" rpy="0 0 ${pi}"/>
+  <xacro:ultrasonic_sensor enable_sim="$(arg range_sensors)" prefix="left"  parent="base_link"
+    xyz="0  ${base_d/2 + 0.008}      -0.04" rpy="0 0 ${pi/2}"/>
+  <xacro:ultrasonic_sensor enable_sim="$(arg range_sensors)" prefix="right" parent="base_link"
+    xyz="0  ${-(base_d/2 + 0.008)}   -0.04" rpy="0 0 ${-pi/2}"/>
+
+  <!-- ══════════════════════════════════════
+       ARMS  (4-DOF each, from arms.xacro)
+       Shoulder joints mount at the left and right side faces.
+  ══════════════════════════════════════ -->
+  <xacro:arm prefix="left"
+             reflect="1"
+             parent="torso_link"
+             torso_half_width="${torso_w/2}"
+             torso_height="${torso_h}"/>
+
+  <xacro:arm prefix="right"
+             reflect="-1"
+             parent="torso_link"
+             torso_half_width="${torso_w/2}"
+             torso_height="${torso_h}"/>
+
+</robot>

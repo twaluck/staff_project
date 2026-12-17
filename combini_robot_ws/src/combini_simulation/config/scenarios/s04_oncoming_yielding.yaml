@@ -1,0 +1,12 @@
+name: s04_oncoming_yielding
+description: A customer walks down the centre aisle towards the robot and sidesteps when the robot is ahead.
+hypothesis: Both pass without the robot stopping; clearance above 0.3 m.
+layout: combini_store
+seed: 0
+sensor_config: lidar
+time_limit_s: 300
+pedestrians:
+  - {name: p1, behavior: waypoint, waypoints: [[0.1, 6.5], [0.1, -6.0]], speed: 0.9, mode: once, start_delay: 3.0, react_to_robot: true, avoid_offset: 0.8, jitter: 0.1}
+static_obstacles: []
+tasks:
+  - {destination: drink_fridge, timeout_s: 240}

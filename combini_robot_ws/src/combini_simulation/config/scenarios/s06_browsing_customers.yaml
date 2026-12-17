@@ -1,0 +1,15 @@
+name: s06_browsing_customers
+description: Three customers stand browsing; one is 0.65 m beside the lateral approach lane to the bento shelf.
+hypothesis: The forward 50 deg LiDAR cone does not trigger for a person beside the lane, so the robot passes without stopping; clearance to that customer is small (near miss).
+layout: combini_store
+seed: 0
+sensor_config: lidar
+time_limit_s: 400
+pedestrians:
+  - {name: c1, behavior: stand, waypoints: [[2.5, 0.85]]}
+  - {name: c2, behavior: stand, waypoints: [[-4.2, 0.3]]}
+  - {name: c3, behavior: stand, waypoints: [[5.6, -5.7]]}
+static_obstacles: []
+tasks:
+  - {destination: bento_shelf, timeout_s: 200}
+  - {destination: noodle_shelf, timeout_s: 200}

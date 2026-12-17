@@ -1,0 +1,11 @@
+name: s08_no_lidar_tof_only
+description: The simulation-only 360 deg LiDAR is removed; only the real robot's ToF and ultrasonic sensors remain.
+hypothesis: The current bridge controller requires /scan and refuses to start (outcome rejected); this quantifies the sim-to-real gap that a ToF/ultrasonic safety layer must close.
+layout: combini_store
+seed: 0
+sensor_config: no_lidar
+time_limit_s: 120
+pedestrians: []
+static_obstacles: []
+tasks:
+  - {destination: bento_shelf, timeout_s: 60}

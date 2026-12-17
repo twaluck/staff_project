@@ -1,0 +1,14 @@
+name: s10_wide_l_mixed
+description: L-shaped wide store; a customer walks the cross aisle and another stands near the drinks while the robot guides to the drink fridge and back to the entrance.
+hypothesis: Goals reached in a layout not used during development of the controller; at most short waits.
+layout: combini_wide_l
+seed: 0
+sensor_config: lidar
+time_limit_s: 600
+pedestrians:
+  - {name: w1, behavior: waypoint, waypoints: [[1.5, 3.0], [8.5, 3.0]], speed: 0.8, mode: pingpong, jitter: 0.15}
+  - {name: s1, behavior: stand, waypoints: [[6.5, 2.4]]}
+static_obstacles: []
+tasks:
+  - {destination: drink_fridge, timeout_s: 260}
+  - {destination: entrance, timeout_s: 260}

@@ -1,0 +1,11 @@
+name: s00_empty_single_goal
+description: Nominal guidance from the entrance to the onigiri/bento shelf in an empty store.
+hypothesis: Arrives with position error below 0.18 m and heading error below 8 deg; no stops.
+layout: combini_store
+seed: 0
+sensor_config: lidar
+time_limit_s: 240
+pedestrians: []
+static_obstacles: []
+tasks:
+  - {destination: bento_shelf, timeout_s: 200, arrival_say: "Here are the onigiri and bento."}

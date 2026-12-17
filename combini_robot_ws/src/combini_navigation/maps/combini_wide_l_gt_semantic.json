@@ -1,0 +1,1767 @@
+{
+ "layout": "combini_wide_l",
+ "generator_version": 1,
+ "spawn": {
+  "x": 0.0,
+  "y": -7.0,
+  "yaw": 1.5707963267948966
+ },
+ "labels": {
+  "onigiri": 1,
+  "bento": 2,
+  "snack": 3,
+  "candy": 4,
+  "cup_noodle": 5,
+  "drink_bottle": 6,
+  "milk": 7,
+  "water": 8,
+  "magazine": 9,
+  "hot_food": 10,
+  "person": 20,
+  "fixture": 30
+ },
+ "fixtures": [
+  {
+   "name": "shelf_l1_south",
+   "type": "shelf",
+   "facing": "-y",
+   "categories": [
+    "snack"
+   ],
+   "world_aabb": [
+    -6.8,
+    -1.68,
+    -1.8,
+    -1.205
+   ],
+   "odom_center": [
+    5.545,
+    4.3
+   ]
+  },
+  {
+   "name": "shelf_l1_north",
+   "type": "shelf",
+   "facing": "+y",
+   "categories": [
+    "candy"
+   ],
+   "world_aabb": [
+    -6.8,
+    -1.195,
+    -1.8,
+    -0.72
+   ],
+   "odom_center": [
+    6.055,
+    4.3
+   ]
+  },
+  {
+   "name": "shelf_l2_south",
+   "type": "shelf",
+   "facing": "-y",
+   "categories": [
+    "cup_noodle"
+   ],
+   "world_aabb": [
+    -6.8,
+    0.87,
+    -1.8,
+    1.345
+   ],
+   "odom_center": [
+    8.095,
+    4.3
+   ]
+  },
+  {
+   "name": "shelf_l2_north",
+   "type": "shelf",
+   "facing": "+y",
+   "categories": [
+    "snack",
+    "candy",
+    "snack"
+   ],
+   "world_aabb": [
+    -6.8,
+    1.355,
+    -1.8,
+    1.83
+   ],
+   "odom_center": [
+    8.605,
+    4.3
+   ]
+  },
+  {
+   "name": "shelf_r_south",
+   "type": "shelf",
+   "facing": "-y",
+   "categories": [
+    "onigiri",
+    "bento",
+    "onigiri"
+   ],
+   "world_aabb": [
+    1.8,
+    -0.48,
+    7.8,
+    -0.005
+   ],
+   "odom_center": [
+    6.745,
+    -4.8
+   ]
+  },
+  {
+   "name": "shelf_r_north",
+   "type": "shelf",
+   "facing": "+y",
+   "categories": [
+    "bento",
+    "onigiri",
+    "bento"
+   ],
+   "world_aabb": [
+    1.8,
+    0.005,
+    7.8,
+    0.48
+   ],
+   "odom_center": [
+    7.255,
+    -4.8
+   ]
+  },
+  {
+   "name": "endcap_l1",
+   "type": "endcap",
+   "facing": "+x",
+   "categories": [
+    "candy"
+   ],
+   "world_aabb": [
+    -1.825,
+    -1.65,
+    -1.35,
+    -0.75
+   ],
+   "odom_center": [
+    5.8,
+    1.575
+   ]
+  },
+  {
+   "name": "endcap_l2",
+   "type": "endcap",
+   "facing": "+x",
+   "categories": [
+    "cup_noodle"
+   ],
+   "world_aabb": [
+    -1.825,
+    0.9,
+    -1.35,
+    1.8
+   ],
+   "odom_center": [
+    8.35,
+    1.575
+   ]
+  },
+  {
+   "name": "endcap_r",
+   "type": "endcap",
+   "facing": "-x",
+   "categories": [
+    "onigiri"
+   ],
+   "world_aabb": [
+    1.35,
+    -0.45,
+    1.825,
+    0.45
+   ],
+   "odom_center": [
+    7.0,
+    -1.575
+   ]
+  },
+  {
+   "name": "wall_shelf_back",
+   "type": "shelf",
+   "facing": "-y",
+   "categories": [
+    "candy",
+    "snack",
+    "cup_noodle"
+   ],
+   "world_aabb": [
+    -9.0,
+    6.495,
+    -3.0,
+    6.97
+   ],
+   "odom_center": [
+    13.72,
+    6.0
+   ]
+  },
+  {
+   "name": "fridge_r1",
+   "type": "fridge",
+   "facing": "-x",
+   "categories": [
+    "water"
+   ],
+   "world_aabb": [
+    9.1,
+    -2.925,
+    9.8,
+    -2.075
+   ],
+   "odom_center": [
+    4.5,
+    -9.45
+   ]
+  },
+  {
+   "name": "fridge_r2",
+   "type": "fridge",
+   "facing": "-x",
+   "categories": [
+    "water"
+   ],
+   "world_aabb": [
+    9.1,
+    -1.925,
+    9.8,
+    -1.075
+   ],
+   "odom_center": [
+    5.5,
+    -9.45
+   ]
+  },
+  {
+   "name": "fridge_r3",
+   "type": "fridge",
+   "facing": "-x",
+   "categories": [
+    "drink_bottle"
+   ],
+   "world_aabb": [
+    9.1,
+    -0.925,
+    9.8,
+    -0.075
+   ],
+   "odom_center": [
+    6.5,
+    -9.45
+   ]
+  },
+  {
+   "name": "fridge_r4",
+   "type": "fridge",
+   "facing": "-x",
+   "categories": [
+    "drink_bottle"
+   ],
+   "world_aabb": [
+    9.1,
+    0.075,
+    9.8,
+    0.925
+   ],
+   "odom_center": [
+    7.5,
+    -9.45
+   ]
+  },
+  {
+   "name": "fridge_r5",
+   "type": "fridge",
+   "facing": "-x",
+   "categories": [
+    "drink_bottle"
+   ],
+   "world_aabb": [
+    9.1,
+    1.075,
+    9.8,
+    1.925
+   ],
+   "odom_center": [
+    8.5,
+    -9.45
+   ]
+  },
+  {
+   "name": "fridge_r6",
+   "type": "fridge",
+   "facing": "-x",
+   "categories": [
+    "drink_bottle"
+   ],
+   "world_aabb": [
+    9.1,
+    2.075,
+    9.8,
+    2.925
+   ],
+   "odom_center": [
+    9.5,
+    -9.45
+   ]
+  },
+  {
+   "name": "fridge_r7",
+   "type": "fridge",
+   "facing": "-x",
+   "categories": [
+    "milk"
+   ],
+   "world_aabb": [
+    9.1,
+    3.075,
+    9.8,
+    3.925
+   ],
+   "odom_center": [
+    10.5,
+    -9.45
+   ]
+  },
+  {
+   "name": "fridge_b1",
+   "type": "fridge",
+   "facing": "-y",
+   "categories": [
+    "milk"
+   ],
+   "world_aabb": [
+    3.075,
+    6.1,
+    3.925,
+    6.8
+   ],
+   "odom_center": [
+    13.45,
+    -3.5
+   ]
+  },
+  {
+   "name": "fridge_b2",
+   "type": "fridge",
+   "facing": "-y",
+   "categories": [
+    "milk"
+   ],
+   "world_aabb": [
+    4.075,
+    6.1,
+    4.925,
+    6.8
+   ],
+   "odom_center": [
+    13.45,
+    -4.5
+   ]
+  },
+  {
+   "name": "fridge_b3",
+   "type": "fridge",
+   "facing": "-y",
+   "categories": [
+    "drink_bottle"
+   ],
+   "world_aabb": [
+    5.075,
+    6.1,
+    5.925,
+    6.8
+   ],
+   "odom_center": [
+    13.45,
+    -5.5
+   ]
+  },
+  {
+   "name": "fridge_b4",
+   "type": "fridge",
+   "facing": "-y",
+   "categories": [
+    "drink_bottle"
+   ],
+   "world_aabb": [
+    6.075,
+    6.1,
+    6.925,
+    6.8
+   ],
+   "odom_center": [
+    13.45,
+    -6.5
+   ]
+  },
+  {
+   "name": "fridge_b5",
+   "type": "fridge",
+   "facing": "-y",
+   "categories": [
+    "water"
+   ],
+   "world_aabb": [
+    7.075,
+    6.1,
+    7.925,
+    6.8
+   ],
+   "odom_center": [
+    13.45,
+    -7.5
+   ]
+  },
+  {
+   "name": "fridge_b6",
+   "type": "fridge",
+   "facing": "-y",
+   "categories": [
+    "water"
+   ],
+   "world_aabb": [
+    8.075,
+    6.1,
+    8.925,
+    6.8
+   ],
+   "odom_center": [
+    13.45,
+    -8.5
+   ]
+  },
+  {
+   "name": "cashier_counter",
+   "type": "counter",
+   "facing": "+x",
+   "categories": [],
+   "world_aabb": [
+    -6.4,
+    -7.2,
+    -5.6,
+    -4.8
+   ],
+   "odom_center": [
+    1.0,
+    6.0
+   ]
+  },
+  {
+   "name": "hot_counter",
+   "type": "hot_counter",
+   "facing": "+x",
+   "categories": [
+    "hot_food"
+   ],
+   "world_aabb": [
+    -6.35,
+    -4.6,
+    -5.65,
+    -3.2
+   ],
+   "odom_center": [
+    3.1,
+    6.0
+   ]
+  },
+  {
+   "name": "atm",
+   "type": "atm",
+   "facing": "-x",
+   "categories": [],
+   "world_aabb": [
+    9.05,
+    -7.25,
+    9.75,
+    -6.75
+   ],
+   "odom_center": [
+    0.0,
+    -9.4
+   ]
+  },
+  {
+   "name": "magazine_rack",
+   "type": "magazine_rack",
+   "facing": "+x",
+   "categories": [
+    "magazine"
+   ],
+   "world_aabb": [
+    -9.98,
+    1.1,
+    -9.86,
+    4.1
+   ],
+   "odom_center": [
+    9.6,
+    9.92
+   ]
+  },
+  {
+   "name": "queue_rope",
+   "type": "checkout_queue_rope",
+   "facing": "+x",
+   "categories": [],
+   "world_aabb": [
+    -3.75,
+    -8.6,
+    -3.45,
+    -7.0
+   ],
+   "odom_center": [
+    -0.8,
+    3.6
+   ]
+  },
+  {
+   "name": "promo_stand",
+   "type": "promo_stand",
+   "facing": "-x",
+   "categories": [
+    "candy"
+   ],
+   "world_aabb": [
+    2.3,
+    -5.7,
+    2.9,
+    -5.1
+   ],
+   "odom_center": [
+    1.6,
+    -2.6
+   ]
+  },
+  {
+   "name": "trash_bin",
+   "type": "trash_bin",
+   "facing": "+y",
+   "categories": [],
+   "world_aabb": [
+    -3.0,
+    -8.8,
+    -2.2,
+    -8.4
+   ],
+   "odom_center": [
+    -1.6,
+    2.6
+   ]
+  },
+  {
+   "name": "basket_stack",
+   "type": "basket_stack",
+   "facing": "+y",
+   "categories": [],
+   "world_aabb": [
+    2.175,
+    -8.775,
+    2.625,
+    -8.425
+   ],
+   "odom_center": [
+    -1.6,
+    -2.4
+   ]
+  }
+ ],
+ "destinations": {
+  "bento_shelf": {
+   "odom": [
+    5.75,
+    -4.8,
+    0.0
+   ],
+   "world": [
+    4.8,
+    -1.25,
+    1.570796
+   ],
+   "name_en": "Onigiri / Bento",
+   "name_ja": "お弁当・おにぎりの棚",
+   "fixture": "shelf_r_south"
+  },
+  "snack_shelf": {
+   "odom": [
+    4.55,
+    4.3,
+    0.0
+   ],
+   "world": [
+    -4.3,
+    -2.45,
+    1.570796
+   ],
+   "name_en": "Snacks",
+   "name_ja": "お菓子・スナックの棚",
+   "fixture": "shelf_l1_south"
+  },
+  "candy_shelf": {
+   "odom": [
+    7.075,
+    3.0,
+    3.141593
+   ],
+   "world": [
+    -3.0,
+    0.075,
+    -1.570796
+   ],
+   "name_en": "Candy",
+   "name_ja": "キャンディーの棚",
+   "fixture": "shelf_l1_north"
+  },
+  "noodle_shelf": {
+   "odom": [
+    7.075,
+    5.6,
+    0.0
+   ],
+   "world": [
+    -5.6,
+    0.075,
+    1.570796
+   ],
+   "name_en": "Noodles",
+   "name_ja": "カップ麺・麺類の棚",
+   "fixture": "shelf_l2_south"
+  },
+  "drink_fridge": {
+   "odom": [
+    8.25,
+    -8.1,
+    -1.570796
+   ],
+   "world": [
+    8.1,
+    1.25,
+    0.0
+   ],
+   "name_en": "Drinks",
+   "name_ja": "飲み物の冷蔵棚",
+   "fixture": "fridge_r4"
+  },
+  "hot_food_counter": {
+   "odom": [
+    3.1,
+    4.6,
+    1.570796
+   ],
+   "world": [
+    -4.6,
+    -3.9,
+    3.141593
+   ],
+   "name_en": "Hot food",
+   "name_ja": "ホットスナックのケース",
+   "fixture": "hot_counter"
+  },
+  "cashier": {
+   "odom": [
+    1.0,
+    4.6,
+    1.570796
+   ],
+   "world": [
+    -4.6,
+    -6.0,
+    3.141593
+   ],
+   "name_en": "Cashier",
+   "name_ja": "レジ",
+   "fixture": "cashier_counter"
+  },
+  "entrance": {
+   "odom": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "world": [
+    0.0,
+    -7.0,
+    1.570796
+   ],
+   "name_en": "Entrance",
+   "name_ja": "入口",
+   "fixture": null
+  },
+  "atm": {
+   "odom": [
+    0.0,
+    -8.0,
+    -1.570796
+   ],
+   "world": [
+    8.0,
+    -7.0,
+    0.0
+   ],
+   "name_en": "ATM",
+   "name_ja": "ATM",
+   "fixture": "atm"
+  },
+  "magazine_rack": {
+   "odom": [
+    9.6,
+    8.8,
+    1.570796
+   ],
+   "world": [
+    -8.8,
+    2.6,
+    3.141593
+   ],
+   "name_en": "Magazines",
+   "name_ja": "雑誌コーナー",
+   "fixture": "magazine_rack"
+  }
+ },
+ "product_counts": {
+  "bento": 152,
+  "candy": 281,
+  "cup_noodle": 322,
+  "drink_bottle": 211,
+  "hot_food": 11,
+  "magazine": 33,
+  "milk": 94,
+  "onigiri": 171,
+  "snack": 163,
+  "water": 120
+ },
+ "collision_boxes": [
+  {
+   "model": "wall_back",
+   "name": "c",
+   "center": [
+    0.0,
+    7.1,
+    1.6
+   ],
+   "size": [
+    20.2,
+    0.2,
+    3.2
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "wall_left",
+   "name": "c",
+   "center": [
+    -10.1,
+    -1.0,
+    1.6
+   ],
+   "size": [
+    0.2,
+    16.2,
+    3.2
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "wall_right",
+   "name": "c",
+   "center": [
+    10.1,
+    -1.0,
+    1.6
+   ],
+   "size": [
+    0.2,
+    16.2,
+    3.2
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "wall_front_left",
+   "name": "c",
+   "center": [
+    -5.75,
+    -9.1,
+    1.6
+   ],
+   "size": [
+    8.5,
+    0.2,
+    3.2
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "wall_front_right",
+   "name": "c",
+   "center": [
+    5.75,
+    -9.1,
+    1.6
+   ],
+   "size": [
+    8.5,
+    0.2,
+    3.2
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l1_south",
+   "name": "back_panel",
+   "center": [
+    -4.3,
+    -1.235,
+    0.75
+   ],
+   "size": [
+    5.0,
+    0.06,
+    1.5
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l1_south",
+   "name": "plank_bottom",
+   "center": [
+    -4.3,
+    -1.455,
+    0.28
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l1_south",
+   "name": "plank_mid",
+   "center": [
+    -4.3,
+    -1.455,
+    0.78
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l1_south",
+   "name": "plank_top",
+   "center": [
+    -4.3,
+    -1.455,
+    1.28
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l1_north",
+   "name": "back_panel",
+   "center": [
+    -4.3,
+    -1.165,
+    0.75
+   ],
+   "size": [
+    5.0,
+    0.06,
+    1.5
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l1_north",
+   "name": "plank_bottom",
+   "center": [
+    -4.3,
+    -0.945,
+    0.28
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l1_north",
+   "name": "plank_mid",
+   "center": [
+    -4.3,
+    -0.945,
+    0.78
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l1_north",
+   "name": "plank_top",
+   "center": [
+    -4.3,
+    -0.945,
+    1.28
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l2_south",
+   "name": "back_panel",
+   "center": [
+    -4.3,
+    1.315,
+    0.75
+   ],
+   "size": [
+    5.0,
+    0.06,
+    1.5
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l2_south",
+   "name": "plank_bottom",
+   "center": [
+    -4.3,
+    1.095,
+    0.28
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l2_south",
+   "name": "plank_mid",
+   "center": [
+    -4.3,
+    1.095,
+    0.78
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l2_south",
+   "name": "plank_top",
+   "center": [
+    -4.3,
+    1.095,
+    1.28
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l2_north",
+   "name": "back_panel",
+   "center": [
+    -4.3,
+    1.385,
+    0.75
+   ],
+   "size": [
+    5.0,
+    0.06,
+    1.5
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l2_north",
+   "name": "plank_bottom",
+   "center": [
+    -4.3,
+    1.605,
+    0.28
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l2_north",
+   "name": "plank_mid",
+   "center": [
+    -4.3,
+    1.605,
+    0.78
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_l2_north",
+   "name": "plank_top",
+   "center": [
+    -4.3,
+    1.605,
+    1.28
+   ],
+   "size": [
+    5.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_r_south",
+   "name": "back_panel",
+   "center": [
+    4.8,
+    -0.035,
+    0.75
+   ],
+   "size": [
+    6.0,
+    0.06,
+    1.5
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_r_south",
+   "name": "plank_bottom",
+   "center": [
+    4.8,
+    -0.255,
+    0.28
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_r_south",
+   "name": "plank_mid",
+   "center": [
+    4.8,
+    -0.255,
+    0.78
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_r_south",
+   "name": "plank_top",
+   "center": [
+    4.8,
+    -0.255,
+    1.28
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_r_north",
+   "name": "back_panel",
+   "center": [
+    4.8,
+    0.035,
+    0.75
+   ],
+   "size": [
+    6.0,
+    0.06,
+    1.5
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_r_north",
+   "name": "plank_bottom",
+   "center": [
+    4.8,
+    0.255,
+    0.28
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_r_north",
+   "name": "plank_mid",
+   "center": [
+    4.8,
+    0.255,
+    0.78
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "shelf_r_north",
+   "name": "plank_top",
+   "center": [
+    4.8,
+    0.255,
+    1.28
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_l1",
+   "name": "back_panel",
+   "center": [
+    -1.795,
+    -1.2,
+    0.7
+   ],
+   "size": [
+    0.06,
+    0.9,
+    1.4
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_l1",
+   "name": "plank_bottom",
+   "center": [
+    -1.575,
+    -1.2,
+    0.25
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_l1",
+   "name": "plank_mid",
+   "center": [
+    -1.575,
+    -1.2,
+    0.775
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_l1",
+   "name": "plank_top",
+   "center": [
+    -1.575,
+    -1.2,
+    1.3
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_l2",
+   "name": "back_panel",
+   "center": [
+    -1.795,
+    1.35,
+    0.7
+   ],
+   "size": [
+    0.06,
+    0.9,
+    1.4
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_l2",
+   "name": "plank_bottom",
+   "center": [
+    -1.575,
+    1.35,
+    0.25
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_l2",
+   "name": "plank_mid",
+   "center": [
+    -1.575,
+    1.35,
+    0.775
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_l2",
+   "name": "plank_top",
+   "center": [
+    -1.575,
+    1.35,
+    1.3
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_r",
+   "name": "back_panel",
+   "center": [
+    1.795,
+    0.0,
+    0.7
+   ],
+   "size": [
+    0.06,
+    0.9,
+    1.4
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_r",
+   "name": "plank_bottom",
+   "center": [
+    1.575,
+    0.0,
+    0.25
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_r",
+   "name": "plank_mid",
+   "center": [
+    1.575,
+    0.0,
+    0.775
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "endcap_r",
+   "name": "plank_top",
+   "center": [
+    1.575,
+    0.0,
+    1.3
+   ],
+   "size": [
+    0.45,
+    0.9,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "wall_shelf_back",
+   "name": "back_panel",
+   "center": [
+    -6.0,
+    6.94,
+    0.75
+   ],
+   "size": [
+    6.0,
+    0.06,
+    1.5
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "wall_shelf_back",
+   "name": "plank_bottom",
+   "center": [
+    -6.0,
+    6.72,
+    0.28
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "wall_shelf_back",
+   "name": "plank_mid",
+   "center": [
+    -6.0,
+    6.72,
+    0.78
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "wall_shelf_back",
+   "name": "plank_top",
+   "center": [
+    -6.0,
+    6.72,
+    1.28
+   ],
+   "size": [
+    6.0,
+    0.45,
+    0.03
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_r1",
+   "name": "body",
+   "center": [
+    9.45,
+    -2.5,
+    0.95
+   ],
+   "size": [
+    0.7,
+    0.85,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_r2",
+   "name": "body",
+   "center": [
+    9.45,
+    -1.5,
+    0.95
+   ],
+   "size": [
+    0.7,
+    0.85,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_r3",
+   "name": "body",
+   "center": [
+    9.45,
+    -0.5,
+    0.95
+   ],
+   "size": [
+    0.7,
+    0.85,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_r4",
+   "name": "body",
+   "center": [
+    9.45,
+    0.5,
+    0.95
+   ],
+   "size": [
+    0.7,
+    0.85,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_r5",
+   "name": "body",
+   "center": [
+    9.45,
+    1.5,
+    0.95
+   ],
+   "size": [
+    0.7,
+    0.85,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_r6",
+   "name": "body",
+   "center": [
+    9.45,
+    2.5,
+    0.95
+   ],
+   "size": [
+    0.7,
+    0.85,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_r7",
+   "name": "body",
+   "center": [
+    9.45,
+    3.5,
+    0.95
+   ],
+   "size": [
+    0.7,
+    0.85,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_b1",
+   "name": "body",
+   "center": [
+    3.5,
+    6.45,
+    0.95
+   ],
+   "size": [
+    0.85,
+    0.7,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_b2",
+   "name": "body",
+   "center": [
+    4.5,
+    6.45,
+    0.95
+   ],
+   "size": [
+    0.85,
+    0.7,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_b3",
+   "name": "body",
+   "center": [
+    5.5,
+    6.45,
+    0.95
+   ],
+   "size": [
+    0.85,
+    0.7,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_b4",
+   "name": "body",
+   "center": [
+    6.5,
+    6.45,
+    0.95
+   ],
+   "size": [
+    0.85,
+    0.7,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_b5",
+   "name": "body",
+   "center": [
+    7.5,
+    6.45,
+    0.95
+   ],
+   "size": [
+    0.85,
+    0.7,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "fridge_b6",
+   "name": "body",
+   "center": [
+    8.5,
+    6.45,
+    0.95
+   ],
+   "size": [
+    0.85,
+    0.7,
+    1.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "cashier_counter",
+   "name": "counter_top",
+   "center": [
+    -6.0,
+    -6.0,
+    0.45
+   ],
+   "size": [
+    0.8,
+    2.4,
+    0.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "hot_counter",
+   "name": "counter",
+   "center": [
+    -6.0,
+    -3.9,
+    0.45
+   ],
+   "size": [
+    0.7,
+    1.4,
+    0.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "atm",
+   "name": "body",
+   "center": [
+    9.4,
+    -7.0,
+    0.8
+   ],
+   "size": [
+    0.7,
+    0.5,
+    1.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "magazine_rack",
+   "name": "back",
+   "center": [
+    -9.92,
+    2.6,
+    0.8
+   ],
+   "size": [
+    0.12,
+    3.0,
+    1.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "queue_rope",
+   "name": "post_a",
+   "center": [
+    -3.6,
+    -8.45,
+    0.5
+   ],
+   "size": [
+    0.3,
+    0.3,
+    1.0
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "queue_rope",
+   "name": "post_b",
+   "center": [
+    -3.6,
+    -7.15,
+    0.5
+   ],
+   "size": [
+    0.3,
+    0.3,
+    1.0
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "queue_rope",
+   "name": "rope",
+   "center": [
+    -3.6,
+    -7.8,
+    0.9
+   ],
+   "size": [
+    0.04,
+    1.3,
+    0.1
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "promo_stand",
+   "name": "body",
+   "center": [
+    2.6,
+    -5.4,
+    0.375
+   ],
+   "size": [
+    0.6,
+    0.6,
+    0.75
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "trash_bin",
+   "name": "body",
+   "center": [
+    -2.6,
+    -8.6,
+    0.45
+   ],
+   "size": [
+    0.8,
+    0.4,
+    0.9
+   ],
+   "yaw": 0.0
+  },
+  {
+   "model": "basket_stack",
+   "name": "stack",
+   "center": [
+    2.4,
+    -8.6,
+    0.3
+   ],
+   "size": [
+    0.45,
+    0.35,
+    0.6
+   ],
+   "yaw": 0.0
+  }
+ ]
+}

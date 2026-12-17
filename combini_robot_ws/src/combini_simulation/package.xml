@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>combini_simulation</name>
+  <version>0.1.0</version>
+  <description>Gazebo worlds and spawn launch for the combini-staff robot</description>
+  <maintainer email="you@example.com">student</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>combini_description</exec_depend>
+  <exec_depend>combini_control</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <!-- scripts/generate_store.py -->
+  <exec_depend>python3-yaml</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

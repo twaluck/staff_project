@@ -1,0 +1,19 @@
+name: s07_crowd_6
+description: Six customers with mixed behaviour (two walking the side aisles, one crossing, one oncoming and yielding, two standing) during a three-goal guidance sequence.
+hypothesis: Success rate drops and waiting time rises relative to s01; no collisions.
+layout: combini_store
+seed: 0
+sensor_config: lidar
+time_limit_s: 900
+pedestrians:
+  - {name: w1, behavior: waypoint, waypoints: [[-1.2, 3.0], [-6.8, 3.0]], speed: 0.8, mode: pingpong, jitter: 0.15}
+  - {name: w2, behavior: waypoint, waypoints: [[6.8, -1.5], [1.2, -1.5]], speed: 0.8, mode: pingpong, jitter: 0.15}
+  - {name: x1, behavior: cross, waypoints: [[-1.5, -1.0], [2.2, -1.0]], speed: 0.8, trigger_distance: 1.2, trigger_point: [0.0, -1.0], jitter: 0.1}
+  - {name: o1, behavior: waypoint, waypoints: [[-0.1, 7.0], [-0.1, -6.0]], speed: 0.8, mode: once, start_delay: 20.0, react_to_robot: true, avoid_offset: 0.8, jitter: 0.1}
+  - {name: s1, behavior: stand, waypoints: [[-6.0, 7.3]]}
+  - {name: s2, behavior: stand, waypoints: [[6.0, 3.0]]}
+static_obstacles: []
+tasks:
+  - {destination: snack_shelf, timeout_s: 240}
+  - {destination: drink_fridge, timeout_s: 240}
+  - {destination: cashier, timeout_s: 300}

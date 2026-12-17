@@ -1,0 +1,30 @@
+# ROS 2 / colcon generated output
+build/
+install/
+log/
+
+# Python virtual environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editor and operating-system files
+.DS_Store
+.idea/
+.vscode/
+*~
+
+# Generated logs
+*.log
+
+# Benchmark output (keep the README)
+results/*
+!results/README.md
+
+# Backups and duplicate downloads
+*.bak
+*.pre_destination_backup
+models/*.zip

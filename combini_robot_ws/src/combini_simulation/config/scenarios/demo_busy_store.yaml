@@ -1,0 +1,31 @@
+name: demo_busy_store
+description: >-
+  Interactive demo, not part of the benchmark (`--scenarios all` skips demo_*).
+  Seven customers keep walking around the store: two loop around the back
+  shelves, one paces the front-right aisle, one walks up and down the centre
+  aisle and sidesteps the robot, one paces the front-left area, and two
+  browse in place. Start it with start_runner:=false and send the robot
+  anywhere with the bridge HTTP API while they move.
+hypothesis: >-
+  Not evaluated. Watching stress-tests stop/resume behaviour in a busy store.
+  With start_runner:=true it runs the five-goal tour below and is scored like
+  any scenario.
+layout: combini_store
+seed: 0
+sensor_config: lidar
+time_limit_s: 1500
+pedestrians:
+  - {name: c1, behavior: waypoint, waypoints: [[-2.0, 3.4], [-2.0, 6.6], [-7.7, 6.6], [-7.7, 3.4]], speed: 0.8, mode: loop, jitter: 0.15}
+  - {name: c2, behavior: waypoint, waypoints: [[2.0, 6.6], [2.0, 3.4], [7.9, 3.4], [7.9, 6.6]], speed: 0.75, mode: loop, start_delay: 4.0, jitter: 0.15}
+  - {name: c3, behavior: waypoint, waypoints: [[1.5, -1.2], [7.9, -1.2]], speed: 0.7, mode: pingpong, start_delay: 2.0, jitter: 0.15}
+  - {name: c4, behavior: waypoint, waypoints: [[0.6, 7.0], [0.6, -5.5]], speed: 0.7, mode: pingpong, start_delay: 8.0, react_to_robot: true, avoid_offset: 0.8, jitter: 0.1}
+  - {name: c5, behavior: waypoint, waypoints: [[-1.2, -4.5], [-6.5, -4.5]], speed: 0.6, mode: pingpong, start_delay: 1.0, jitter: 0.15}
+  - {name: s1, behavior: stand, waypoints: [[-6.5, 7.4]]}
+  - {name: s2, behavior: stand, waypoints: [[2.4, 7.6]]}
+static_obstacles: []
+tasks:
+  - {destination: snack_shelf, timeout_s: 240}
+  - {destination: noodle_shelf, timeout_s: 240}
+  - {destination: drink_fridge, timeout_s: 300}
+  - {destination: bento_shelf, timeout_s: 300}
+  - {destination: cashier, timeout_s: 300}

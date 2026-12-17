@@ -1,0 +1,294 @@
+<?xml version="1.0"?>
+<!--
+  gazebo.xacro
+  ============
+  Gazebo Harmonic (gz-sim 8) plugin and material configuration.
+  Drive plugin is selected by the xacro arg drive:=diff|mecanum.
+  All plugin names use the gz-sim-*-system naming (NOT libgazebo_ros_*).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Ground-truth perception cameras (perception_gt:=true) update rate, Hz. -->
+  <xacro:property name="perception_gt_rate" value="5"/>
+
+  <!-- ══════════════════════════════════════
+       MATERIAL COLOURS
+       (Gazebo Harmonic uses Ogre material names)
+  ══════════════════════════════════════ -->
+  <gazebo reference="base_link">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="torso_link">
+    <material>Gazebo/White</material>
+  </gazebo>
+  <gazebo reference="head_link">
+    <material>Gazebo/White</material>
+  </gazebo>
+  <gazebo reference="neck_pan_link">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="display_link">
+    <material>Gazebo/Black</material>
+    <!-- chest display glows slightly -->
+    <emissive>0.05 0.05 0.15 1</emissive>
+  </gazebo>
+  <gazebo reference="chest_accent_link">
+    <material>Gazebo/Blue</material>
+    <emissive>0 0.2 0.8 1</emissive>
+  </gazebo>
+  <gazebo reference="face_display_link">
+    <material>Gazebo/Black</material>
+    <!-- face LED emissive blue -->
+    <emissive>0 0.3 1.0 1</emissive>
+  </gazebo>
+  <gazebo reference="led_strip_link">
+    <material>Gazebo/Blue</material>
+    <emissive>0 0.3 1.0 1</emissive>
+  </gazebo>
+
+  <!-- Mecanum wheels — black rubber -->
+  <gazebo reference="front_left_wheel_link"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="front_right_wheel_link"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="rear_left_wheel_link"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="rear_right_wheel_link"><material>Gazebo/Black</material></gazebo>
+
+  <!-- ══════════════════════════════════════
+       BASE DRIVE  (xacro arg drive:=diff|mecanum)
+
+       diff (default, historical behaviour): gz-sim-diff-drive-system with the
+         front+rear joint of each side → 4-wheel skid steer. wheel_separation
+         is kept at the historical 0.31 m (geometric track is 2×wheel_y =
+         0.40 m) so that existing experiments stay comparable; skid slip makes
+         the effective track larger than both anyway.
+       mecanum: gz-sim-mecanum-drive-system; strafing comes from the
+         anisotropic roller friction set on each wheel collision in
+         combini_robot.urdf.xacro (mu along fdir1, mu2 = 0 across it).
+         Track 0.40 m, wheelbase 2×wheel_x = 0.36 m.
+       Both publish nav_msgs-compatible odometry on /odom (odom → base_footprint)
+       and listen on /cmd_vel.
+  ══════════════════════════════════════ -->
+  <xacro:if value="${drive == 'diff'}">
+    <gazebo>
+      <plugin filename="gz-sim-diff-drive-system"
+              name="gz::sim::systems::DiffDrive">
+        <!-- 4-wheel diff drive: 2 joints per side (all wheels powered) -->
+        <left_joint>front_left_wheel_joint</left_joint>
+        <left_joint>rear_left_wheel_joint</left_joint>
+        <right_joint>front_right_wheel_joint</right_joint>
+        <right_joint>rear_right_wheel_joint</right_joint>
+        <wheel_separation>0.31</wheel_separation>
+        <wheel_radius>0.07</wheel_radius>
+        <odom_publish_frequency>30</odom_publish_frequency>
+        <topic>/cmd_vel</topic>
+        <odom_topic>/odom</odom_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_footprint</child_frame_id>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+  <xacro:if value="${drive == 'mecanum'}">
+    <gazebo>
+      <plugin filename="gz-sim-mecanum-drive-system"
+              name="gz::sim::systems::MecanumDrive">
+        <front_left_joint>front_left_wheel_joint</front_left_joint>
+        <front_right_joint>front_right_wheel_joint</front_right_joint>
+        <back_left_joint>rear_left_wheel_joint</back_left_joint>
+        <back_right_joint>rear_right_wheel_joint</back_right_joint>
+        <wheel_separation>0.40</wheel_separation>
+        <wheelbase>0.36</wheelbase>
+        <wheel_radius>0.07</wheel_radius>
+        <odom_publish_frequency>30</odom_publish_frequency>
+        <topic>/cmd_vel</topic>
+        <odom_topic>/odom</odom_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_footprint</child_frame_id>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ══════════════════════════════════════
+       JOINT STATE PUBLISHER
+       Publishes positions for neck + 8 arm joints
+       so robot_state_publisher can update /tf.
+  ══════════════════════════════════════ -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+      <!-- Without update_rate the system publishes every 1 ms physics step
+           (≈1 kHz /joint_states and /tf); 100 Hz is ample for servos. -->
+      <update_rate>100</update_rate>
+      <!-- Neck (2 DOF) -->
+      <joint_name>neck_pan_joint</joint_name>
+      <joint_name>neck_tilt_joint</joint_name>
+      <!-- Left arm (4 DOF) -->
+      <joint_name>left_shoulder_pitch_joint</joint_name>
+      <joint_name>left_shoulder_roll_joint</joint_name>
+      <joint_name>left_elbow_joint</joint_name>
+      <joint_name>left_wrist_joint</joint_name>
+      <!-- Right arm (4 DOF) -->
+      <joint_name>right_shoulder_pitch_joint</joint_name>
+      <joint_name>right_shoulder_roll_joint</joint_name>
+      <joint_name>right_elbow_joint</joint_name>
+      <joint_name>right_wrist_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!-- ══════════════════════════════════════
+       Pi CAMERA MODULE 3
+       Type "camera" — Gazebo Harmonic style (no gpu_camera)
+  ══════════════════════════════════════ -->
+  <gazebo reference="camera_link">
+    <sensor name="pi_camera" type="camera">
+      <always_on>1</always_on>
+      <update_rate>30</update_rate>
+      <topic>image_raw</topic>
+      <!-- ROS camera convention: images live in the optical frame. -->
+      <gz_frame_id>camera_optical_link</gz_frame_id>
+      <camera>
+        <!-- Pi Cam Module 3: ~102° diagonal FoV; horizontal ≈ 80° = 1.396 rad -->
+        <horizontal_fov>1.396</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>12.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- Gazebo simulation only: 2D LiDAR for Nav2 (sim_lidar:=false drops it) -->
+  <xacro:if value="$(arg sim_lidar)">
+    <gazebo reference="sim_lidar_link">
+      <sensor name="sim_lidar" type="gpu_lidar">
+        <always_on>1</always_on>
+        <update_rate>10</update_rate>
+        <topic>scan</topic>
+        <gz_frame_id>sim_lidar_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>720</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.12</min>
+            <max>20.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </lidar>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ══════════════════════════════════════
+       BNO055 IMU
+  ══════════════════════════════════════ -->
+  <gazebo reference="imu_link">
+    <sensor name="bno055_imu" type="imu">
+      <always_on>1</always_on>
+      <update_rate>100</update_rate>
+      <topic>imu</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- IMU sensors are only updated if gz-sim-imu-system is loaded. The store
+       world does not load it, so the robot brings its own (imu_system:=true).
+       Must be false when the world loads it too, otherwise /imu doubles. -->
+  <xacro:if value="$(arg imu_system)">
+    <gazebo>
+      <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ══════════════════════════════════════
+       PERCEPTION GROUND TRUTH  (perception_gt:=true, default off: each extra
+       camera is another full render pass on the CPU renderer)
+       Co-located with the Pi camera, same FoV / resolution, so boxes and
+       masks are pixel-aligned with /image_raw. Uses the semantic labels set
+       by gz-sim-label-system plugins on product / person / fixture visuals.
+         boundingbox_camera  → gz /perception_gt/boxes (AnnotatedAxisAligned2DBox_V,
+                               visible 2D boxes) and /perception_gt/boxes/image
+         segmentation camera → gz /perception_gt/semantic/labels_map (label id per
+                               pixel) and /perception_gt/semantic/colored_map
+  ══════════════════════════════════════ -->
+  <xacro:if value="$(arg perception_gt)">
+    <gazebo reference="camera_link">
+      <sensor name="gt_boxes" type="boundingbox_camera">
+        <always_on>1</always_on>
+        <update_rate>${perception_gt_rate}</update_rate>
+        <topic>perception_gt/boxes</topic>
+        <gz_frame_id>camera_optical_link</gz_frame_id>
+        <camera>
+          <box_type>visible_2d</box_type>
+          <horizontal_fov>1.396</horizontal_fov>
+          <image><width>640</width><height>480</height></image>
+          <clip><near>0.05</near><far>12.0</far></clip>
+        </camera>
+      </sensor>
+      <sensor name="gt_semantic" type="segmentation">
+        <always_on>1</always_on>
+        <update_rate>${perception_gt_rate}</update_rate>
+        <topic>perception_gt/semantic</topic>
+        <gz_frame_id>camera_optical_link</gz_frame_id>
+        <camera>
+          <segmentation_type>semantic</segmentation_type>
+          <horizontal_fov>1.396</horizontal_fov>
+          <image><width>640</width><height>480</height></image>
+          <clip><near>0.05</near><far>12.0</far></clip>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+
+  <!-- ══ JOINT POSITION CONTROLLERS (arms + neck) ══ -->
+  <xacro:macro name="jpc" params="jname">
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system"
+              name="gz::sim::systems::JointPositionController">
+        <joint_name>${jname}</joint_name>
+        <topic>/joint_cmd/${jname}</topic>
+        <p_gain>20</p_gain><i_gain>0.2</i_gain><d_gain>0.5</d_gain>
+        <i_max>1</i_max><i_min>-1</i_min>
+        <cmd_max>5</cmd_max><cmd_min>-5</cmd_min>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+  <xacro:jpc jname="neck_pan_joint"/>
+  <xacro:jpc jname="neck_tilt_joint"/>
+  <xacro:jpc jname="left_shoulder_pitch_joint"/>
+  <xacro:jpc jname="left_shoulder_roll_joint"/>
+  <xacro:jpc jname="left_elbow_joint"/>
+  <xacro:jpc jname="left_wrist_joint"/>
+  <xacro:jpc jname="right_shoulder_pitch_joint"/>
+  <xacro:jpc jname="right_shoulder_roll_joint"/>
+  <xacro:jpc jname="right_elbow_joint"/>
+  <xacro:jpc jname="right_wrist_joint"/>
+
+</robot>

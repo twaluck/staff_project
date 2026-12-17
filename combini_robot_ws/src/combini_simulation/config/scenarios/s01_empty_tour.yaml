@@ -1,0 +1,14 @@
+name: s01_empty_tour
+description: Four consecutive guidance requests across the whole store (no people).
+hypothesis: All four goals reached; path efficiency close to 1 because routes follow the lane graph.
+layout: combini_store
+seed: 0
+sensor_config: lidar
+time_limit_s: 900
+pedestrians: []
+static_obstacles: []
+tasks:
+  - {destination: snack_shelf, timeout_s: 220}
+  - {destination: drink_fridge, timeout_s: 220}
+  - {destination: cashier, timeout_s: 300}
+  - {destination: entrance, timeout_s: 200}

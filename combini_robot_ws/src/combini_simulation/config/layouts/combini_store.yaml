@@ -1,0 +1,81 @@
+# Default convenience-store layout: the single source of truth for the
+# legacy 18 x 18 m store (worlds/store.world is generated from this file by
+# scripts/generate_store.py). Collision boxes and the 10 guidance destinations
+# are numerically identical to the pre-generator hand-written world.
+#
+# Frames
+#   world: Gazebo world. x across the store, y from the entrance wall
+#          (y_min) to the back wall (y_max).
+#   odom:  entrance-relative frame of the robot at spawn. With spawn
+#          (0, -7, +90 deg): odom_x = world_y + 7, odom_y = -world_x,
+#          odom_yaw = world_yaw - 90 deg.
+# See README.md in this directory for the full schema.
+name: combini_store
+world_name: combini_store          # keep: gz topics are /world/combini_store/...
+world_file: store.world            # committed as worlds/store.world (launch default)
+description: >-
+  Legacy 18 x 18 m store. Four single-sided 4 m shelves either side of a
+  central aisle, four drink fridges on the back wall, cashier, ATM, hot food
+  counter and magazine rack.
+seed: 20240601                      # product arrangement RNG seed
+
+spawn: {x: 0.0, y: -7.0, yaw: 1.5707963267948966}   # world frame, yaw = pi/2
+
+walls:                              # wall centre lines, world frame
+  x_min: -9.1
+  x_max: 9.1
+  y_min: -9.1                       # entrance wall (door gap below)
+  y_max: 9.1
+  thickness: 0.2
+  height: 3.2
+  door: {x_min: -1.5, x_max: 1.5}
+
+appearance:
+  floor: tiles                      # tiles | plain
+  ceiling: true
+  shadows: false                    # shadows cost ~10% RTF with software EGL
+  # Point lights are costly with software rendering (~0.2 CPU-s per sim-s
+  # each); add e.g. point_lights: [[-4.0, 4.0], [4.0, 4.0], [-4.0, -2.0], [4.0, -2.0]] for nicer images.
+  point_lights: []
+  ceiling_panels: [[-4.0, 4.0], [4.0, 4.0], [-4.0, -2.0], [4.0, -2.0]]
+
+# Extra models included verbatim (model:// URIs from combini_simulation/models).
+includes:
+  - {uri: "model://combini_product_display"}
+
+# pose = [x, y, yaw] in the world frame, yaw must be 0 (orientation is given by
+# `facing`, the world direction the customer-facing side looks towards).
+# size = world-axis footprint [sx, sy] and height sz of the collision model.
+fixtures:
+  - {name: shelf_left_front, type: shelf, category: snack, pose: [-5.0, 1.0, 0.0], size: [4.0, 0.45, 1.5], facing: -y}
+  - {name: shelf_left_back, type: shelf, category: candy, pose: [-5.0, 5.0, 0.0], size: [4.0, 0.45, 1.5], facing: -y}
+  - {name: shelf_right_front, type: shelf, category: [onigiri, bento, onigiri], pose: [5.0, 1.0, 0.0], size: [4.0, 0.45, 1.5], facing: +y}
+  - {name: shelf_right_back, type: shelf, category: cup_noodle, pose: [5.0, 5.0, 0.0], size: [4.0, 0.45, 1.5], facing: +y}
+  - {name: fridge_1, type: fridge, category: drink_bottle, pose: [-6.5, 8.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_2, type: fridge, category: milk, pose: [-5.5, 8.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_3, type: fridge, category: water, pose: [-4.5, 8.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: fridge_4, type: fridge, category: drink_bottle, pose: [-3.5, 8.45, 0.0], size: [0.85, 0.7, 1.9], facing: -y}
+  - {name: cashier_counter, type: counter, pose: [6.5, -6.5, 0.0], size: [2.2, 0.8, 0.9], facing: -x}
+  - {name: atm, type: atm, pose: [-7.5, -6.5, 0.0], size: [0.7, 0.5, 1.6], facing: +x}
+  - {name: hot_counter, type: hot_counter, category: hot_food, pose: [-7.5, 2.0, 0.0], size: [0.7, 1.8, 0.9], facing: +x}
+  - {name: magazine_rack, type: magazine_rack, category: magazine, pose: [8.6, 3.0, 0.0], size: [0.12, 3.0, 1.6], facing: -x}
+
+# Named guidance stops in the entrance-relative odom frame (yaw in radians).
+# These are exactly the legacy store_routes.DESTINATIONS values.
+destinations:
+  bento_shelf: {x: 7.2, y: -4.5, yaw: 0.0, name_ja: "お弁当・おにぎりの棚", name_en: "Onigiri / Bento", fixture: shelf_right_front}
+  snack_shelf: {x: 7.2, y: 4.5, yaw: 0.0, name_ja: "お菓子・スナックの棚", name_en: "Snacks", fixture: shelf_left_front}
+  candy_shelf: {x: 11.2, y: 4.5, yaw: 0.0, name_ja: "キャンディーの棚", name_en: "Candy", fixture: shelf_left_back}
+  noodle_shelf: {x: 11.2, y: -4.5, yaw: 0.0, name_ja: "カップ麺・麺類の棚", name_en: "Noodles", fixture: shelf_right_back}
+  drink_fridge: {x: 14.3, y: 5.0, yaw: 0.0, name_ja: "飲み物の冷蔵棚", name_en: "Drinks", fixture: fridge_2}
+  hot_food_counter: {x: 9.0, y: 6.3, yaw: 1.5707963267948966, name_ja: "ホットスナックのケース", name_en: "Hot food", fixture: hot_counter}
+  cashier: {x: 0.3, y: -4.7, yaw: -1.5707963267948966, name_ja: "レジ", name_en: "Cashier", fixture: cashier_counter}
+  entrance: {x: 0.0, y: 0.0, yaw: 0.0, name_ja: "入口", name_en: "Entrance", fixture: null}
+  atm: {x: 0.5, y: 6.1, yaw: 1.5707963267948966, name_ja: "ATM", name_en: "ATM", fixture: atm}
+  magazine_rack: {x: 10.0, y: -7.5, yaw: -1.5707963267948966, name_ja: "雑誌コーナー", name_en: "Magazines", fixture: magazine_rack}
+
+# Lane graph used by store_routes.plan_route (odom frame): a centre aisle on
+# odom y = `y` between x_min and x_max, plus one lateral approach per
+# destination from the aisle to the stop.
+lanes:
+  aisle: {y: 0.0, x_min: 0.0, x_max: 14.3}

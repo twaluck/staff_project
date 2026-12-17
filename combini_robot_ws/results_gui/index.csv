@@ -1,0 +1,7 @@
+run_id,scenario,seed,attempt,exit_code,status,wall_s,success_rate,results_dir,log
+seed000-gui,s00_empty_single_goal,0,0,0,ok,155.4,1.0,/home/tilak/Downloads/combini_robot_ws/results_gui/s00_empty_single_goal/seed000-gui,/home/tilak/Downloads/combini_robot_ws/results_gui/logs/s00_empty_single_goal__seed000-gui.log
+seed000-gui,s02_static_obstacle_in_aisle,0,0,0,ok,66.7,0.0,/home/tilak/Downloads/combini_robot_ws/results_gui/s02_static_obstacle_in_aisle/seed000-gui,/home/tilak/Downloads/combini_robot_ws/results_gui/logs/s02_static_obstacle_in_aisle__seed000-gui.log
+seed000-gui,s03_crossing_customer,0,0,0,ok,177.0,1.0,/home/tilak/Downloads/combini_robot_ws/results_gui/s03_crossing_customer/seed000-gui,/home/tilak/Downloads/combini_robot_ws/results_gui/logs/s03_crossing_customer__seed000-gui.log
+seed000-gui,s04_oncoming_yielding,0,0,0,ok,233.6,1.0,/home/tilak/Downloads/combini_robot_ws/results_gui/s04_oncoming_yielding/seed000-gui,/home/tilak/Downloads/combini_robot_ws/results_gui/logs/s04_oncoming_yielding__seed000-gui.log
+seed000-gui,s05_oncoming_nonyielding,0,0,0,ok,231.2,1.0,/home/tilak/Downloads/combini_robot_ws/results_gui/s05_oncoming_nonyielding/seed000-gui,/home/tilak/Downloads/combini_robot_ws/results_gui/logs/s05_oncoming_nonyielding__seed000-gui.log
+seed000-gui,s06_browsing_customers,0,0,0,ok,357.4,1.0,/home/tilak/Downloads/combini_robot_ws/results_gui/s06_browsing_customers/seed000-gui,/home/tilak/Downloads/combini_robot_ws/results_gui/logs/s06_browsing_customers__seed000-gui.log

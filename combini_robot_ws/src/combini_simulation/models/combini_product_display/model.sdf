@@ -1,0 +1,1315 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.8">
+  <model name="combini_product_display">
+    <static>true</static>
+    <link name="prepared_food_display">
+      <pose>5 0.9 1.5 0 0 0</pose>
+      <visual name="support_0">
+        <pose>-1.55 0.11 -0.1 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13 0.17 0.21</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+      <visual name="support_1">
+        <pose>1.55 0.11 -0.1 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13 0.17 0.21</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+      <visual name="display_ledge">
+        <pose>0 0 0.029 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.75 0.51 0.058</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="prepared_food_labels">
+      <pose>5 0.648 1.5 0 0 0</pose>
+      <visual name="onigiri_holder">
+        <pose>-0.95 -0.01 0.07 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.78 0.024 0.15</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+      <visual name="onigiri_label">
+        <pose>-0.95 -0.023 0.07 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/label.obj</uri>
+            <scale>0.76 1 0.134</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr>
+            <metal>
+              <albedo_map>model://combini_product_display/materials/onigiri.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.85</roughness>
+            </metal>
+          </pbr>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+      <visual name="bento_holder">
+        <pose>0.99 -0.01 0.07 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.78 0.024 0.15</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+      <visual name="bento_label">
+        <pose>0.99 -0.023 0.07 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/label.obj</uri>
+            <scale>0.76 1 0.134</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr>
+            <metal>
+              <albedo_map>model://combini_product_display/materials/bento.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.85</roughness>
+            </metal>
+          </pbr>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="onigiri_1">
+      <pose>3.55 0.92 1.558 0 0 0</pose>
+      <visual name="rice">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/triangle.obj</uri>
+            <scale>0.36 0.14 0.34</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>1</label>
+        </plugin>
+      </visual>
+      <visual name="seaweed_wrap">
+        <pose>0 0 0.052 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.145 0.144 0.102</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.045 0.105 0.075 1</ambient>
+          <diffuse>0.045 0.105 0.075 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>1</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="onigiri_2">
+      <pose>4.02 0.92 1.558 0 0 0</pose>
+      <visual name="rice">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/triangle.obj</uri>
+            <scale>0.36 0.14 0.34</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>1</label>
+        </plugin>
+      </visual>
+      <visual name="seaweed_wrap">
+        <pose>0 0 0.052 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.145 0.144 0.102</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.045 0.105 0.075 1</ambient>
+          <diffuse>0.045 0.105 0.075 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>1</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="onigiri_3">
+      <pose>4.49 0.92 1.558 0 0 0</pose>
+      <visual name="rice">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/triangle.obj</uri>
+            <scale>0.36 0.14 0.34</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>1</label>
+        </plugin>
+      </visual>
+      <visual name="seaweed_wrap">
+        <pose>0 0 0.052 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.145 0.144 0.102</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.045 0.105 0.075 1</ambient>
+          <diffuse>0.045 0.105 0.075 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>1</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="bento_1">
+      <pose>5.56 0.92 1.558 0 0 0</pose>
+      <visual name="tray">
+        <pose>0 0 0.026 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.61 0.37 0.052</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.07 0.078 0.085 1</ambient>
+          <diffuse>0.07 0.078 0.085 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="long_rim_-1">
+        <pose>0 -0.179 0.064 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.61 0.018 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="short_rim_-1">
+        <pose>-0.297 0 0.064 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.018 0.36 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="long_rim_1">
+        <pose>0 0.179 0.064 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.61 0.018 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="short_rim_1">
+        <pose>0.297 0 0.064 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.018 0.36 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="divider">
+        <pose>-0.025 0 0.063 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.016 0.35 0.022</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="rice">
+        <pose>-0.161 0 0.069 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.115 0.139 0.045</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="pickled_plum">
+        <pose>-0.16 0 0.11 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.027 0.026 0.011</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.68 0.085 0.14 1</ambient>
+          <diffuse>0.68 0.085 0.14 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="salmon">
+        <pose>0.124 0.067 0.076 0 0 0.13</pose>
+        <geometry>
+          <box>
+            <size>0.205 0.105 0.042</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.95 0.38 0.21 1</ambient>
+          <diffuse>0.95 0.38 0.21 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="greens_1">
+        <pose>0.048 -0.087 0.078 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.038 0.041 0.028</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.19 0.48 0.14 1</ambient>
+          <diffuse>0.19 0.48 0.14 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="greens_2">
+        <pose>0.117 -0.087 0.078 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.038 0.041 0.028</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.19 0.48 0.14 1</ambient>
+          <diffuse>0.19 0.48 0.14 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="greens_3">
+        <pose>0.19 -0.087 0.078 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.038 0.041 0.028</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.19 0.48 0.14 1</ambient>
+          <diffuse>0.19 0.48 0.14 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="bento_2">
+      <pose>6.35 0.92 1.558 0 0 0</pose>
+      <visual name="tray">
+        <pose>0 0 0.026 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.61 0.37 0.052</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.07 0.078 0.085 1</ambient>
+          <diffuse>0.07 0.078 0.085 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="long_rim_-1">
+        <pose>0 -0.179 0.064 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.61 0.018 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="short_rim_-1">
+        <pose>-0.297 0 0.064 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.018 0.36 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="long_rim_1">
+        <pose>0 0.179 0.064 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.61 0.018 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="short_rim_1">
+        <pose>0.297 0 0.064 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.018 0.36 0.024</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="divider">
+        <pose>-0.025 0 0.063 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.016 0.35 0.022</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="rice">
+        <pose>-0.161 0 0.069 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.115 0.139 0.045</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="pickled_plum">
+        <pose>-0.16 0 0.11 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.027 0.026 0.011</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.68 0.085 0.14 1</ambient>
+          <diffuse>0.68 0.085 0.14 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="salmon">
+        <pose>0.124 0.067 0.076 0 0 0.13</pose>
+        <geometry>
+          <box>
+            <size>0.205 0.105 0.042</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.95 0.38 0.21 1</ambient>
+          <diffuse>0.95 0.38 0.21 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="greens_1">
+        <pose>0.048 -0.087 0.078 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.038 0.041 0.028</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.19 0.48 0.14 1</ambient>
+          <diffuse>0.19 0.48 0.14 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="greens_2">
+        <pose>0.117 -0.087 0.078 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.038 0.041 0.028</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.19 0.48 0.14 1</ambient>
+          <diffuse>0.19 0.48 0.14 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+      <visual name="greens_3">
+        <pose>0.19 -0.087 0.078 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.038 0.041 0.028</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.19 0.48 0.14 1</ambient>
+          <diffuse>0.19 0.48 0.14 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>2</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="milk_fridge_display">
+      <pose>-5.5 7.88 1.31 0 0 0</pose>
+      <visual name="ledge">
+        <pose>0 0 0.026 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.82 0.4 0.052</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="milk_fridge_label">
+      <pose>-5.5 7.678 1.31 0 0 0</pose>
+      <visual name="milk_holder">
+        <pose>0 -0.01 0.016 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.77 0.024 0.15</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+      <visual name="milk_label">
+        <pose>0 -0.023 0.016 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/label.obj</uri>
+            <scale>0.75 1 0.134</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr>
+            <metal>
+              <albedo_map>model://combini_product_display/materials/milk.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.85</roughness>
+            </metal>
+          </pbr>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="water_fridge_display">
+      <pose>-4.5 7.88 1.31 0 0 0</pose>
+      <visual name="ledge">
+        <pose>0 0 0.026 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.82 0.4 0.052</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="water_fridge_label">
+      <pose>-4.5 7.678 1.31 0 0 0</pose>
+      <visual name="water_holder">
+        <pose>0 -0.01 0.016 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.77 0.024 0.15</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.16 0.22 0.25 1</ambient>
+          <diffuse>0.16 0.22 0.25 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+      <visual name="water_label">
+        <pose>0 -0.023 0.016 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/label.obj</uri>
+            <scale>0.75 1 0.134</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr>
+            <metal>
+              <albedo_map>model://combini_product_display/materials/water.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.85</roughness>
+            </metal>
+          </pbr>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>30</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="milk_carton_1">
+      <pose>-5.7 7.87 1.362 0 0 0</pose>
+      <visual name="body">
+        <pose>0 0 0.151 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.25 0.2 0.302</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+      <visual name="blue_band">
+        <pose>0 0 0.112 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.252 0.202 0.114</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+      <visual name="foot_band">
+        <pose>0 0 0.019 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.252 0.202 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+      <visual name="gable_top">
+        <pose>0 0 0.302 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/triangle.obj</uri>
+            <scale>0.25 0.2 0.102</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+      <visual name="folded_seal">
+        <pose>0 0 0.408 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.022 0.2 0.023</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="milk_carton_2">
+      <pose>-5.3 7.87 1.362 0 0 0</pose>
+      <visual name="body">
+        <pose>0 0 0.151 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.25 0.2 0.302</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+      <visual name="blue_band">
+        <pose>0 0 0.112 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.252 0.202 0.114</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+      <visual name="foot_band">
+        <pose>0 0 0.019 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.252 0.202 0.037</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+      <visual name="gable_top">
+        <pose>0 0 0.302 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://combini_product_display/meshes/triangle.obj</uri>
+            <scale>0.25 0.2 0.102</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+      <visual name="folded_seal">
+        <pose>0 0 0.408 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.022 0.2 0.023</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>7</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="water_bottle_1">
+      <pose>-4.75 7.86 1.362 0 0 0</pose>
+      <visual name="body">
+        <pose>0 0 0.141 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.088</radius>
+            <length>0.282</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="shoulder">
+        <pose>0 0 0.27 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.088 0.088 0.06</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="neck">
+        <pose>0 0 0.326 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.039</radius>
+            <length>0.044</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="blue_cap">
+        <pose>0 0 0.361 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.047</radius>
+            <length>0.036</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="label">
+        <pose>0 0 0.171 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>0.077</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.035 0.52 0.73 1</ambient>
+          <diffuse>0.035 0.52 0.73 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="label_stripe">
+        <pose>0 0 0.182 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.091</radius>
+            <length>0.018</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_1">
+        <pose>0 0 0.049 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_2">
+        <pose>0 0 0.083 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_3">
+        <pose>0 0 0.247 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="water_bottle_2">
+      <pose>-4.5 7.86 1.362 0 0 0</pose>
+      <visual name="body">
+        <pose>0 0 0.141 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.088</radius>
+            <length>0.282</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="shoulder">
+        <pose>0 0 0.27 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.088 0.088 0.06</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="neck">
+        <pose>0 0 0.326 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.039</radius>
+            <length>0.044</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="blue_cap">
+        <pose>0 0 0.361 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.047</radius>
+            <length>0.036</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="label">
+        <pose>0 0 0.171 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>0.077</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.035 0.52 0.73 1</ambient>
+          <diffuse>0.035 0.52 0.73 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="label_stripe">
+        <pose>0 0 0.182 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.091</radius>
+            <length>0.018</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_1">
+        <pose>0 0 0.049 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_2">
+        <pose>0 0 0.083 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_3">
+        <pose>0 0 0.247 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+    </link>
+    <link name="water_bottle_3">
+      <pose>-4.25 7.86 1.362 0 0 0</pose>
+      <visual name="body">
+        <pose>0 0 0.141 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.088</radius>
+            <length>0.282</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="shoulder">
+        <pose>0 0 0.27 0 0 0</pose>
+        <geometry>
+          <ellipsoid>
+            <radii>0.088 0.088 0.06</radii>
+          </ellipsoid>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="neck">
+        <pose>0 0 0.326 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.039</radius>
+            <length>0.044</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="blue_cap">
+        <pose>0 0 0.361 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.047</radius>
+            <length>0.036</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.05 0.33 0.72 1</ambient>
+          <diffuse>0.05 0.33 0.72 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="label">
+        <pose>0 0 0.171 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>0.077</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.035 0.52 0.73 1</ambient>
+          <diffuse>0.035 0.52 0.73 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="label_stripe">
+        <pose>0 0 0.182 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.091</radius>
+            <length>0.018</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.96 0.96 0.9 1</ambient>
+          <diffuse>0.96 0.96 0.9 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_1">
+        <pose>0 0 0.049 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_2">
+        <pose>0 0 0.083 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+      <visual name="bottle_rib_3">
+        <pose>0 0 0.247 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.089</radius>
+            <length>0.009</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.53 0.82 0.94 1</ambient>
+          <diffuse>0.53 0.82 0.94 1</diffuse>
+        </material>
+        <plugin filename="gz-sim-label-system" name="gz::sim::systems::Label">
+          <label>8</label>
+        </plugin>
+      </visual>
+    </link>
+  </model>
+</sdf>
